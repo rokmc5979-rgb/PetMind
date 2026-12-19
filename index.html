@@ -749,24 +749,32 @@ h1 {
     }
   }
 
+  function getActiveGroomers(dayData) {
+    if (!dayData) return [];
+    return store.meta.groomers.filter(function (g) {
+      return evaluateGroomerDay(g, state.selectedDate, dayData[g] || []).badge.cls !== "off";
+    });
+  }
+
   function renderGroomerFilter() {
     var box = document.getElementById("groomerTabs");
     box.textContent = "";
     var dayData = store.days[state.selectedDate] || null;
-    ["전체"].concat(store.meta.groomers).forEach(function (name) {
+    var active = getActiveGroomers(dayData);
+    if (!active.length) return;
+    if (active.indexOf(state.groomer) === -1) {
+      var firstOpen = active.find(function (g) {
+        return evaluateGroomerDay(g, state.selectedDate, dayData[g] || []).badge.cls === "open";
+      });
+      state.groomer = firstOpen || active[0];
+    }
+    active.forEach(function (name) {
+      var ev = evaluateGroomerDay(name, state.selectedDate, dayData[name] || []);
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "pill";
-      if (name !== "전체" && dayData) {
-        var ev = evaluateGroomerDay(name, state.selectedDate, dayData[name] || []);
-        if (ev.badge.cls === "open") btn.className += " has-open";
-      } else if (name === "전체" && dayData) {
-        var anyOpen = store.meta.groomers.some(function (g) {
-          return evaluateGroomerDay(g, state.selectedDate, dayData[g] || []).badge.cls === "open";
-        });
-        if (anyOpen) btn.className += " has-open";
-      }
-      btn.textContent = name;
+      if (ev.badge.cls === "open") btn.className += " has-open";
+      btn.textContent = ev.label;
       btn.setAttribute("aria-pressed", String(state.groomer === name));
       btn.addEventListener("click", function () {
         state.groomer = name;
@@ -796,7 +804,24 @@ h1 {
       return;
     }
 
-    var targets = state.groomer === "전체" ? store.meta.groomers : [state.groomer];
+    var active = getActiveGroomers(data);
+    if (!active.length) {
+      summary.textContent = "미용휴무/매장만오픈";
+      var offEmp = document.createElement("div");
+      offEmp.className = "empty";
+      offEmp.textContent = "미용 휴무일입니다.\n매장(용품점)은 정상 오픈합니다.";
+      listEl.appendChild(offEmp);
+      renderGroomerFilter();
+      renderMonths();
+      return;
+    }
+    if (active.indexOf(state.groomer) === -1) {
+      var firstOpen = active.find(function (g) {
+        return evaluateGroomerDay(g, state.selectedDate, data[g] || []).badge.cls === "open";
+      });
+      state.groomer = firstOpen || active[0];
+    }
+    var targets = [state.groomer];
     var openGroomers = 0;
     targets.forEach(function (name) {
       var ev = evaluateGroomerDay(name, state.selectedDate, data[name] || []);
