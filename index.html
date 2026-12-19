@@ -159,6 +159,17 @@ h1 {
   background: var(--open-dot);
   color: var(--on-key);
 }
+.pill.today-btn {
+  margin-left: auto;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text);
+}
+.pill.today-btn.is-today {
+  background: var(--fill);
+  box-shadow: none;
+  color: var(--quiet);
+}
 .dow {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -615,6 +626,32 @@ h1 {
       });
       box.appendChild(btn);
     });
+
+    var todayStr = getKstNow().dateStr;
+    if (todayStr < store.meta.rangeStart) todayStr = store.meta.rangeStart;
+    if (todayStr > store.meta.rangeEnd) todayStr = store.meta.rangeEnd;
+    var todayBtn = document.createElement("button");
+    todayBtn.type = "button";
+    todayBtn.className = "pill today-btn" + (state.selectedDate === todayStr ? " is-today" : "");
+    todayBtn.textContent = "오늘";
+    todayBtn.addEventListener("click", function () {
+      var target = getKstNow().dateStr;
+      if (target < store.meta.rangeStart) target = store.meta.rangeStart;
+      if (target > store.meta.rangeEnd) target = store.meta.rangeEnd;
+      state.selectedDate = target;
+      sessionStorage.setItem("selectedDate", target);
+      var td = parseDate(target);
+      for (var j = 0; j < months.length; j++) {
+        if (months[j].y === td.getFullYear() && months[j].m === td.getMonth()) {
+          state.monthIdx = j;
+          break;
+        }
+      }
+      renderMonths();
+      renderCalendar();
+      renderDay();
+    });
+    box.appendChild(todayBtn);
   }
 
   function renderCalendar() {
@@ -764,6 +801,7 @@ h1 {
     });
     summary.textContent = allOff ? "미용휴무/매장만오픈" : "";
     renderGroomerFilter();
+    renderMonths();
   }
 
   function renderAll() {
