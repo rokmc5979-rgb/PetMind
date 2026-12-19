@@ -420,7 +420,7 @@ h1 {
       <div class="legend">
         <span><i class="swatch" style="background:var(--open-dot)"></i>예약 가능</span>
         <span><i class="swatch" style="background:var(--ask-dot)"></i>문의 필요</span>
-        <span><i class="swatch" style="background:var(--off-dot)"></i>전원 휴무</span>
+        <span><i class="swatch" style="background:var(--off-dot)"></i>미용휴무/매장오픈</span>
       </div>
     </section>
 
@@ -759,7 +759,10 @@ h1 {
       listEl.appendChild(sec);
     });
 
-    summary.textContent = "";
+    var allOff = targets.length > 0 && store.meta.groomers.every(function (g) {
+      return evaluateGroomerDay(g, state.selectedDate, data[g] || []).badge.cls === "off";
+    });
+    summary.textContent = allOff ? "미용휴무/매장오픈" : "";
     renderGroomerFilter();
   }
 
