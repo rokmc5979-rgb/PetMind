@@ -500,12 +500,36 @@ h1 {
     return { status: "open", note: "" };
   }
 
+  function getKstNow() {
+    var parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Seoul",
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hour12: false
+    }).formatToParts(new Date());
+    var map = {};
+    for (var i = 0; i < parts.length; i++) map[parts[i].type] = parts[i].value;
+    var h = map.hour === "24" ? 0 : Number(map.hour);
+    return {
+      dateStr: map.year + "-" + map.month + "-" + map.day,
+      minutes: h * 60 + Number(map.minute)
+    };
+  }
+
+  function isSlotExpired(dateStr, timeStr, now) {
+    if (dateStr < now.dateStr) return true;
+    if (dateStr > now.dateStr) return false;
+    return (now.minutes - toMin(timeStr)) >= 30;
+  }
+
   function evaluateGroomerDay(groomer, dateStr, blocks) {
     var rule = getAllowedSlots(groomer, dateStr);
+    var now = getKstNow();
     var items = [];
-    var hasOpen = false, hasAsk = false, hasNonOff = false;
+    var hasOpen = false, hasAsk = false, hasNonOff = false, hasAnyFutureSlot = false;
     for (var i = 0; i < rule.slots.length; i++) {
       var tm = rule.slots[i];
+      if (isSlotExpired(dateStr, tm, now)) continue;
+      hasAnyFutureSlot = true;
       var st = statusAtTime(blocks, tm);
       if (st.status !== "off") hasNonOff = true;
       if (groomer === "변해은쌤" && tm === "18:00" && st.status === "open") {
@@ -520,7 +544,9 @@ h1 {
       }
     }
     var badge;
-    if (!rule.slots.length || !hasNonOff) badge = { cls: "off", text: "휴무" };
+    if (!rule.slots.length) badge = { cls: "off", text: "휴무" };
+    else if (!hasAnyFutureSlot) badge = { cls: "busy", text: "마감" };
+    else if (!hasNonOff) badge = { cls: "off", text: "휴무" };
     else if (hasOpen) badge = { cls: "open", text: "예약 가능" };
     else if (hasAsk) badge = { cls: "ask", text: "문의 필요" };
     else badge = { cls: "busy", text: "마감" };
