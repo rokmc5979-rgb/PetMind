@@ -518,7 +518,7 @@ h1 {
   function isSlotExpired(dateStr, timeStr, now) {
     if (dateStr < now.dateStr) return true;
     if (dateStr > now.dateStr) return false;
-    return (now.minutes - toMin(timeStr)) >= 30;
+    return (toMin(timeStr) - now.minutes) <= 60;
   }
 
   function evaluateGroomerDay(groomer, dateStr, blocks) {
