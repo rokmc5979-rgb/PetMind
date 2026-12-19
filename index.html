@@ -170,6 +170,51 @@ h1 {
   box-shadow: none;
   color: var(--text);
 }
+.dur-box {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--fill);
+  overflow: hidden;
+}
+.dur-box summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 13px 14px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  user-select: none;
+}
+.dur-box summary::-webkit-details-marker { display: none; }
+.dur-box summary::after {
+  content: "▾";
+  font-size: 14px;
+  color: var(--quiet);
+  transition: transform 150ms ease;
+}
+.dur-box[open] summary::after { transform: rotate(180deg); }
+.dur-list {
+  padding: 2px 14px 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dur-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  padding-top: 8px;
+}
+.dur-row .dn { color: var(--text); font-weight: 500; }
+.dur-row .dt { color: var(--quiet); font-weight: 600; white-space: nowrap; }
 .dow {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -445,6 +490,15 @@ h1 {
       <p class="notice">
         예약 마감·변경 시 실시간 반영까지 짧은 시차가 있을 수 있습니다. <b>[문의 필요]</b>시간대는 견종·미용 항목(예: 부분미용만,목욕)에 따라 예약가능 여부가 달라질 수 있으니 전화로 확인해 주세요.
       </p>
+      <details class="dur-box">
+        <summary>미용별 평균 소요시간 확인</summary>
+        <div class="dur-list">
+          <div class="dur-row"><span class="dn">전체미용(기계컷)</span><span class="dt">1시간 30분</span></div>
+          <div class="dur-row"><span class="dn">스포팅.가위컷</span><span class="dt">2시간 30분~3시간</span></div>
+          <div class="dur-row"><span class="dn">부분미용+목욕</span><span class="dt">1시간~1시간 30분</span></div>
+          <div class="dur-row"><span class="dn">위생관리만</span><span class="dt">15분~30분</span></div>
+        </div>
+      </details>
     </section>
   </div>
 </div>
