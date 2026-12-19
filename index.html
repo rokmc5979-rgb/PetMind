@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="강서구 펫마인드 애견미용 예약 가능 시간표 (30분마다 갱신)">
+<title>펫마인드 미용 예약 현황</title>
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F1F3F5;
+  --text: #111214;
+  --quiet: #666B73;
+  --faint: #989EA6;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --open-bg: #EAF6EF;
+  --open-fg: #136B3A;
+  --open-dot: #1F9D55;
+  --ask-bg: #FEF4E2;
+  --ask-fg: #8C5200;
+  --ask-dot: #D97706;
+  --busy-bg: #F1F2F4;
+  --busy-fg: #666B73;
+  --off-bg: #FCECEB;
+  --off-fg: #A12B26;
+  --off-dot: #D64545;
+  --radius-card: 20px;
+  --radius-inner: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .08);
+    --text: #F4F5F7;
+    --quiet: #B0B5C0;
+    --faint: #787E8A;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --open-bg: rgb(31 157 85 / .18);
+    --open-fg: #6EE7A0;
+    --open-dot: #34D37B;
+    --ask-bg: rgb(217 119 6 / .20);
+    --ask-fg: #FCD37D;
+    --ask-dot: #F59E0B;
+    --busy-bg: rgb(255 255 255 / .06);
+    --busy-fg: #9BA1AE;
+    --off-bg: rgb(214 69 69 / .20);
+    --off-fg: #F89B96;
+    --off-dot: #EF5A5A;
+  }
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  min-height: 100vh;
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+}
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 18px 16px 0;
+}
+header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.updated {
+  font-size: 12.5px;
+  color: var(--quiet);
+}
+.subtitle {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--quiet);
+  line-height: 1.45;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 780px) {
+  .layout {
+    grid-template-columns: 340px minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+  }
+}
+.card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  min-width: 0;
+}
+.months {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  margin-bottom: 12px;
+  scrollbar-width: none;
+}
+.months::-webkit-scrollbar { display: none; }
+.pill {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 0 14px;
+  min-height: 40px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+.pill:active { transform: scale(.96); }
+.pill[aria-pressed="true"] {
+  background: var(--key);
+  color: var(--on-key);
+}
+.dow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 12px;
+  color: var(--quiet);
+  margin-bottom: 6px;
+}
+.dow .sun { color: var(--off-fg); }
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.day-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  min-height: 44px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: transform 120ms ease-out;
+}
+.day-btn:active { transform: scale(.94); }
+.day-btn:disabled {
+  color: var(--faint);
+  opacity: .42;
+  cursor: default;
+}
+.day-btn .num {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+.day-btn.sun:not(:disabled):not([aria-selected="true"]) .num {
+  color: var(--off-fg);
+}
+.day-btn[aria-selected="true"] {
+  background: var(--key);
+  color: var(--on-key);
+}
+.day-btn[aria-selected="true"] .num {
+  font-weight: 700;
+}
+.day-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: transparent;
+}
+.day-dot.open { background: var(--open-dot); }
+.day-dot.ask { background: var(--ask-dot); }
+.day-dot.off { background: var(--off-dot); }
+.day-btn[aria-selected="true"] .day-dot.open { background: #6EE7A0; }
+.day-btn[aria-selected="true"] .day-dot.ask { background: #FCD37D; }
+.day-btn[aria-selected="true"] .day-dot.off { background: #F89B96; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--quiet);
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+}
+.day-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.day-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.day-summary {
+  font-size: 12.5px;
+  color: var(--quiet);
+}
+.groomers-filter {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin-bottom: 14px;
+  scrollbar-width: none;
+}
+.groomers-filter::-webkit-scrollbar { display: none; }
+.g-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.g-section {
+  background: var(--fill);
+  border-radius: var(--radius-inner);
+  padding: 12px;
+  min-width: 0;
+}
+.g-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.g-name {
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.badge.open { background: var(--open-bg); color: var(--open-fg); }
+.badge.ask { background: var(--ask-bg); color: var(--ask-fg); }
+.badge.busy { background: var(--busy-bg); color: var(--busy-fg); }
+.badge.off { background: var(--off-bg); color: var(--off-fg); }
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 6px;
+}
+.slot {
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 48px;
+  justify-content: center;
+}
+.slot .time {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.slot .st {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.slot.open { background: var(--open-bg); color: var(--open-fg); }
+.slot.ask { background: var(--ask-bg); color: var(--ask-fg); }
+.slot.busy { background: var(--card); color: var(--busy-fg); }
+.slot.off { background: var(--off-bg); color: var(--off-fg); }
+
+.range-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.range-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  font-size: 13.5px;
+}
+.range-row .rs { font-size: 12.5px; font-weight: 600; }
+.range-row.busy { background: var(--card); color: var(--busy-fg); }
+
+.empty {
+  padding: 20px 14px;
+  text-align: center;
+  color: var(--quiet);
+  font-size: 13.5px;
+  line-height: 1.5;
+  background: var(--fill);
+  border-radius: var(--radius-inner);
+  white-space: pre-line;
+}
+.notice {
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--quiet);
+  line-height: 1.5;
+}
+.dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--ground) 72%, transparent);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.dock-inner {
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+.cta {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  border-radius: 14px;
+  background: var(--key);
+  color: var(--on-key);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 700;
+  transition: transform 120ms ease-out;
+}
+.cta:active { transform: scale(.98); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-row">
+      <h1>펫마인드 미용 예약 현황</h1>
+      <span class="updated">30분마다 정보갱신 됩니다.</span>
+    </div>
+    <p class="subtitle">강서구 펫마인드 · 예약 가능한 시간만 한눈에 안내해 드립니다.</p>
+  </header>
+
+  <div class="layout">
+    <section class="card" aria-label="날짜 선택">
+      <div class="months" id="monthTabs"></div>
+      <div class="dow">
+        <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+      </div>
+      <div class="cal" id="calGrid"></div>
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--open-dot)"></i>예약 가능</span>
+        <span><i class="swatch" style="background:var(--ask-dot)"></i>문의 필요</span>
+        <span><i class="swatch" style="background:var(--off-dot)"></i>전원 휴무</span>
+      </div>
+    </section>
+
+    <section class="card" aria-label="실장님별 시간표">
+      <div class="day-head">
+        <h2 class="day-title" id="dayTitle">-</h2>
+        <span class="day-summary" id="daySummary">불러오는 중...</span>
+      </div>
+      <div class="groomers-filter" id="groomerTabs"></div>
+      <div class="g-list" id="groomerList"></div>
+      <p class="notice">
+        예약 마감·변경 시 실시간 반영까지 짧은 시차가 있을 수 있습니다. <b>[문의 필요]</b>시간대는 견종·미용 항목(예: 부분미용만,목욕)에 따라 예약가능 여부가 달라질 수 있으니 전화로 확인해 주세요.
+      </p>
+    </section>
+  </div>
+</div>
+
+<div class="dock">
+  <div class="dock-inner">
+    <a class="cta" id="callBtn" href="tel:01021607524">전화.문자 예약 · 010-2160-7524</a>
+  </div>
+</div>
+
+<script>
+(function () {
+  var DEFAULT_META = {
+    updatedAt: "",
+    rangeStart: "2026-12-19",
+    rangeEnd: "2027-03-19",
+    phone: "010-2160-7524",
+    groomers: ["변해은쌤", "안쌤,문쌤", "김보라쌤"]
+  };
+
+  var DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
+  var STATUS_LABEL = { open: "예약 가능", ask: "문의 필요", busy: "예약 마감", off: "휴무" };
+
+  var store = { meta: DEFAULT_META, days: {} };
+  var state = {
+    selectedDate: sessionStorage.getItem("selectedDate") || DEFAULT_META.rangeStart,
+    monthIdx: 0,
+    groomer: sessionStorage.getItem("selectedGroomer") || "전체"
+  };
+  var months = [];
+
+  function toMin(t) {
+    if (!t) return 0;
+    var p = String(t).split(":");
+    return Number(p[0]) * 60 + Number(p[1] || 0);
+  }
+  function fromMin(m) {
+    return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  }
+  function buildRangeSlots(startStr, endStr) {
+    var out = [];
+    for (var m = toMin(startStr); m <= toMin(endStr); m += 30) out.push(fromMin(m));
+    return out;
+  }
+  function fmtDate(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function parseDate(s) {
+    var p = s.split("-");
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+
+  function getAllowedSlots(groomer, dateStr) {
+    var dow = parseDate(dateStr).getDay();
+    if (groomer === "변해은쌤") return { label: "변해은쌤", slots: buildRangeSlots("12:00", "18:00") };
+    if (groomer === "김보라쌤") return { label: "김보라쌤", slots: buildRangeSlots("10:00", "16:00") };
+    if (groomer === "안쌤,문쌤") {
+      if (dow === 4 || dow === 5) return { label: "안쌤", slots: ["10:30", "12:30"] };
+      if (dateStr >= "2027-01-09") return { label: "문쌤", slots: ["10:00", "12:00", "14:00"] };
+      return { label: "안쌤,문쌤", slots: [] };
+    }
+    return { label: groomer, slots: buildRangeSlots("10:00", "18:00") };
+  }
+
+  function statusAtTime(blocks, timeStr) {
+    if (!blocks || !blocks.length) return { status: "open", note: "" };
+    var t = toMin(timeStr);
+    for (var i = 0; i < blocks.length; i++) {
+      var b = blocks[i];
+      if (t >= toMin(b.start) && t < toMin(b.end)) return { status: b.status, note: b.note || "" };
+    }
+    return { status: "open", note: "" };
+  }
+
+  function evaluateGroomerDay(groomer, dateStr, blocks) {
+    var rule = getAllowedSlots(groomer, dateStr);
+    var items = [];
+    var hasOpen = false, hasAsk = false, hasNonOff = false;
+    for (var i = 0; i < rule.slots.length; i++) {
+      var tm = rule.slots[i];
+      var st = statusAtTime(blocks, tm);
+      if (st.status !== "off") hasNonOff = true;
+      if (groomer === "변해은쌤" && tm === "18:00" && st.status === "open") {
+        hasAsk = true;
+        items.push({ time: tm, status: "ask", note: "" });
+      } else if (st.status === "open") {
+        hasOpen = true;
+        items.push({ time: tm, status: "open", note: "" });
+      } else if (st.status === "ask") {
+        hasAsk = true;
+        items.push({ time: tm, status: "ask", note: st.note || "" });
+      }
+    }
+    var badge;
+    if (!rule.slots.length || !hasNonOff) badge = { cls: "off", text: "휴무" };
+    else if (hasOpen) badge = { cls: "open", text: "예약 가능" };
+    else if (hasAsk) badge = { cls: "ask", text: "문의 필요" };
+    else badge = { cls: "busy", text: "마감" };
+    return { label: rule.label, items: items, badge: badge };
+  }
+
+  function dayOverallStatus(data, dateStr) {
+    if (!data) return "";
+    var groomers = store.meta.groomers;
+    var hasOpen = false, hasAsk = false, offCount = 0;
+    for (var i = 0; i < groomers.length; i++) {
+      var ev = evaluateGroomerDay(groomers[i], dateStr, data[groomers[i]] || []);
+      if (ev.badge.cls === "off") offCount++;
+      else if (ev.badge.cls === "open") hasOpen = true;
+      else if (ev.badge.cls === "ask") hasAsk = true;
+    }
+    if (offCount === groomers.length) return "off";
+    if (hasOpen) return "open";
+    if (hasAsk) return "ask";
+    return "";
+  }
+
+  function initMonths() {
+    var startDate = parseDate(store.meta.rangeStart);
+    var endDate = parseDate(store.meta.rangeEnd);
+    months = [];
+    var cur = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+    while (cur <= endDate) {
+      months.push({ y: cur.getFullYear(), m: cur.getMonth() });
+      cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+    }
+    if (state.selectedDate < store.meta.rangeStart || state.selectedDate > store.meta.rangeEnd) {
+      state.selectedDate = store.meta.rangeStart;
+    }
+    var selD = parseDate(state.selectedDate);
+    state.monthIdx = 0;
+    for (var i = 0; i < months.length; i++) {
+      if (months[i].y === selD.getFullYear() && months[i].m === selD.getMonth()) {
+        state.monthIdx = i;
+        break;
+      }
+    }
+  }
+
+  function renderMonths() {
+    var box = document.getElementById("monthTabs");
+    box.textContent = "";
+    months.forEach(function (mo, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill";
+      btn.textContent = (mo.m + 1) + "월";
+      btn.setAttribute("aria-pressed", String(idx === state.monthIdx));
+      btn.addEventListener("click", function () {
+        state.monthIdx = idx;
+        renderMonths();
+        renderCalendar();
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function renderCalendar() {
+    var grid = document.getElementById("calGrid");
+    grid.textContent = "";
+    var mo = months[state.monthIdx];
+    var lead = new Date(mo.y, mo.m, 1).getDay();
+    var lastDay = new Date(mo.y, mo.m + 1, 0).getDate();
+    for (var b = 0; b < lead; b++) grid.appendChild(document.createElement("div"));
+    for (var d = 1; d <= lastDay; d++) {
+      var dt = new Date(mo.y, mo.m, d);
+      var key = fmtDate(dt);
+      var inRange = key >= store.meta.rangeStart && key <= store.meta.rangeEnd;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "day-btn" + (dt.getDay() === 0 ? " sun" : "");
+      btn.disabled = !inRange;
+      btn.setAttribute("aria-selected", String(key === state.selectedDate));
+      var num = document.createElement("span");
+      num.className = "num";
+      num.textContent = String(d);
+      btn.appendChild(num);
+      var dot = document.createElement("span");
+      dot.className = "day-dot";
+      if (inRange) {
+        var overall = dayOverallStatus(store.days[key] || null, key);
+        if (overall) dot.classList.add(overall);
+      }
+      btn.appendChild(dot);
+      if (inRange) {
+        (function (k) {
+          btn.addEventListener("click", function () {
+            state.selectedDate = k;
+            sessionStorage.setItem("selectedDate", k);
+            renderCalendar();
+            renderDay();
+          });
+        })(key);
+      }
+      grid.appendChild(btn);
+    }
+  }
+
+  function renderGroomerFilter() {
+    var box = document.getElementById("groomerTabs");
+    box.textContent = "";
+    ["전체"].concat(store.meta.groomers).forEach(function (name) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill";
+      btn.textContent = name;
+      btn.setAttribute("aria-pressed", String(state.groomer === name));
+      btn.addEventListener("click", function () {
+        state.groomer = name;
+        sessionStorage.setItem("selectedGroomer", name);
+        renderGroomerFilter();
+        renderDay();
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function renderDay() {
+    var d = parseDate(state.selectedDate);
+    document.getElementById("dayTitle").textContent =
+      (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW_KO[d.getDay()] + ")";
+    var data = store.days[state.selectedDate] || null;
+    var summary = document.getElementById("daySummary");
+    var listEl = document.getElementById("groomerList");
+    listEl.textContent = "";
+
+    if (!data) {
+      summary.textContent = "업데이트 대기";
+      var emp = document.createElement("div");
+      emp.className = "empty";
+      emp.textContent = "이 날짜는 아직 최신화 전이에요.\n예약 가능 여부는 아래 전화·문자로 편하게 문의해 주세요.";
+      listEl.appendChild(emp);
+      return;
+    }
+
+    var targets = state.groomer === "전체" ? store.meta.groomers : [state.groomer];
+    var openGroomers = 0;
+    targets.forEach(function (name) {
+      var ev = evaluateGroomerDay(name, state.selectedDate, data[name] || []);
+      if (ev.badge.cls === "open") openGroomers++;
+
+      var sec = document.createElement("div");
+      sec.className = "g-section";
+      var top = document.createElement("div");
+      top.className = "g-top";
+      var gName = document.createElement("div");
+      gName.className = "g-name";
+      gName.textContent = ev.label;
+      top.appendChild(gName);
+      var badge = document.createElement("span");
+      badge.className = "badge " + ev.badge.cls;
+      badge.textContent = ev.badge.text;
+      top.appendChild(badge);
+      sec.appendChild(top);
+
+      if (!ev.items.length) {
+        var rList = document.createElement("div");
+        rList.className = "range-list";
+        var noneRow = document.createElement("div");
+        noneRow.className = "range-row busy";
+        var noneText = document.createElement("span");
+        noneText.className = "rs";
+        noneText.textContent = ev.badge.cls === "off"
+          ? "휴무 또는 근무일이 아닙니다"
+          : "예약 가능한 시간이 없습니다";
+        noneRow.appendChild(noneText);
+        rList.appendChild(noneRow);
+        sec.appendChild(rList);
+      } else {
+        var gridEl = document.createElement("div");
+        gridEl.className = "slots";
+        ev.items.forEach(function (item) {
+          var cell = document.createElement("div");
+          cell.className = "slot " + item.status;
+          var t = document.createElement("span");
+          t.className = "time";
+          t.textContent = item.time;
+          var s = document.createElement("span");
+          s.className = "st";
+          s.textContent = item.note ? (STATUS_LABEL[item.status] + " · " + item.note) : STATUS_LABEL[item.status];
+          cell.appendChild(t);
+          cell.appendChild(s);
+          gridEl.appendChild(cell);
+        });
+        sec.appendChild(gridEl);
+      }
+      listEl.appendChild(sec);
+    });
+
+    summary.textContent = openGroomers > 0
+      ? ("예약 가능 실장님 " + openGroomers + "명")
+      : "전화 문의 또는 마감";
+  }
+
+  function renderAll() {
+    var phone = store.meta.phone || "010-2160-7524";
+    var callBtn = document.getElementById("callBtn");
+    callBtn.setAttribute("href", "tel:" + String(phone).replace(/[^0-9+]/g, ""));
+    callBtn.textContent = "전화.문자 예약 · " + phone;
+    initMonths();
+    renderMonths();
+    renderCalendar();
+    renderGroomerFilter();
+    renderDay();
+  }
+
+  function loadData() {
+    fetch("./data.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (json) {
+        if (json && json.meta) store.meta = Object.assign({}, DEFAULT_META, json.meta);
+        if (json && json.days) store.days = json.days;
+        renderAll();
+      })
+      .catch(function () {
+        renderAll();
+      });
+  }
+
+  loadData();
+  setInterval(loadData, 5 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
