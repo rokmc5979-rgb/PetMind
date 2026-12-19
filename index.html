@@ -492,7 +492,7 @@ h1 {
     if (groomer === "김보라쌤") return { label: "김보라쌤", slots: buildRangeSlots("10:00", "16:00") };
     if (groomer === "안쌤,문쌤") {
       if (dow === 4 || dow === 5) return { label: "안쌤", slots: ["10:30", "12:30"] };
-      if (dow === 6) return { label: "안쌤,문쌤", slots: ["10:00", "12:00", "14:00"] };
+      if (dateStr >= "2027-01-09" && dow === 6) return { label: "문쌤", slots: ["10:00", "12:00", "14:00"] };
       return { label: "안쌤,문쌤", slots: [] };
     }
     return { label: groomer, slots: buildRangeSlots("10:00", "18:00") };
@@ -539,9 +539,6 @@ h1 {
       if (isSlotExpired(dateStr, tm, now)) continue;
       hasAnyFutureSlot = true;
       var st = statusAtTime(blocks, tm);
-      if (groomer === "안쌤,문쌤" && parseDate(dateStr).getDay() === 6 && st.status === "off") {
-        st = { status: "open", note: "" };
-      }
       if (st.status !== "off") hasNonOff = true;
       if (groomer === "변해은쌤" && tm === "18:00" && st.status === "open") {
         hasAsk = true;
