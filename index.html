@@ -151,6 +151,14 @@ h1 {
   background: var(--key);
   color: var(--on-key);
 }
+.pill.has-open {
+  background: var(--open-bg);
+  color: var(--open-fg);
+}
+.pill.has-open[aria-pressed="true"] {
+  background: var(--open-dot);
+  color: var(--on-key);
+}
 .dow {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -653,10 +661,20 @@ h1 {
   function renderGroomerFilter() {
     var box = document.getElementById("groomerTabs");
     box.textContent = "";
+    var dayData = store.days[state.selectedDate] || null;
     ["전체"].concat(store.meta.groomers).forEach(function (name) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "pill";
+      if (name !== "전체" && dayData) {
+        var ev = evaluateGroomerDay(name, state.selectedDate, dayData[name] || []);
+        if (ev.badge.cls === "open") btn.className += " has-open";
+      } else if (name === "전체" && dayData) {
+        var anyOpen = store.meta.groomers.some(function (g) {
+          return evaluateGroomerDay(g, state.selectedDate, dayData[g] || []).badge.cls === "open";
+        });
+        if (anyOpen) btn.className += " has-open";
+      }
       btn.textContent = name;
       btn.setAttribute("aria-pressed", String(state.groomer === name));
       btn.addEventListener("click", function () {
@@ -741,9 +759,8 @@ h1 {
       listEl.appendChild(sec);
     });
 
-    summary.textContent = openGroomers > 0
-      ? ("예약 가능 실장님 " + openGroomers + "명")
-      : "전화 문의 또는 마감";
+    summary.textContent = "";
+    renderGroomerFilter();
   }
 
   function renderAll() {
