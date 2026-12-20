@@ -594,6 +594,21 @@ h1 {
     return (toMin(timeStr) - now.minutes) <= 60;
   }
 
+  function remainingBeforeBlocked(blocks, timeStr) {
+    if (!blocks || !blocks.length) return 999;
+    var t = toMin(timeStr);
+    var nextStart = null;
+    for (var i = 0; i < blocks.length; i++) {
+      var b = blocks[i];
+      if (b.status !== "busy" && b.status !== "off") continue;
+      var s = toMin(b.start);
+      if (s > t && (nextStart === null || s < nextStart)) {
+        nextStart = s;
+      }
+    }
+    return nextStart === null ? 999 : (nextStart - t);
+  }
+
   function evaluateGroomerDay(groomer, dateStr, blocks) {
     var rule = getAllowedSlots(groomer, dateStr);
     var now = getKstNow();
@@ -605,7 +620,8 @@ h1 {
       hasAnyFutureSlot = true;
       var st = statusAtTime(blocks, tm);
       if (st.status !== "off") hasNonOff = true;
-      if (groomer === "변해은쌤" && tm === "18:00" && st.status === "open") {
+      var isShortGap = st.status === "open" && remainingBeforeBlocked(blocks, tm) <= 60;
+      if ((groomer === "변해은쌤" && tm === "18:00" && st.status === "open") || isShortGap) {
         hasAsk = true;
         items.push({ time: tm, status: "ask", note: "" });
       } else if (st.status === "open") {
