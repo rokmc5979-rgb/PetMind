@@ -66,7 +66,7 @@ html, body {
 }
 body {
   min-height: 100vh;
-  padding-bottom: calc(116px + env(safe-area-inset-bottom));
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
 }
 .wrap {
   max-width: 980px;
@@ -422,17 +422,12 @@ h1 {
   line-height: 1.5;
 }
 .vcount {
-  margin-top: 10px;
-  text-align: right;
-  font-size: 10px;
-  line-height: 1.2;
+  font-size: 0.78em;
   letter-spacing: .02em;
-  color: var(--faint);
-  opacity: .45;
+  opacity: 0.55;
   user-select: none;
   -webkit-user-select: none;
   pointer-events: none;
-  min-height: 12px;
 }
 .dock {
   position: fixed;
@@ -474,9 +469,9 @@ h1 {
   <header>
     <div class="title-row">
       <h1>펫마인드 미용가능 시간표</h1>
-      <span class="updated">30분마다 정보갱신 됩니다.</span>
+      <span class="updated">60분마다 갱신<span id="visitWrap" hidden>-<span class="vcount" id="visitCount" aria-hidden="true"></span></span></span>
     </div>
-    <p class="subtitle">강서구 펫마인드 · 예약 가능한 시간만 한눈에 안내해 드립니다.</p>
+    <p class="subtitle">(예약 시간만 확인 가능)</p>
   </header>
 
   <div class="layout">
@@ -512,7 +507,6 @@ h1 {
           <div class="dur-row"><span class="dn">위생관리만</span><span class="dt">15분~30분</span></div>
         </div>
       </details>
-      <div class="vcount" id="visitCount" aria-hidden="true"></div>
     </section>
   </div>
 </div>
@@ -958,6 +952,8 @@ h1 {
     var n = Math.round(Number(v));
     if (!isFinite(n) || n <= 0) return;
     el.textContent = String(n);
+    var wrap = document.getElementById("visitWrap");
+    if (wrap) wrap.hidden = false;
     try { localStorage.setItem(LAST, String(n)); } catch (e) {}
   }
   function showCached() {
