@@ -663,7 +663,7 @@ h1 {
   var state = {
     selectedDate: sessionStorage.getItem("selectedDate") || DEFAULT_META.rangeStart,
     monthIdx: 0,
-    groomer: "전체"
+    groomer: null
   };
   var months = [];
 
@@ -911,27 +911,25 @@ h1 {
     });
   }
 
+  // 항상 한 명의 실장님만 보여준다. 현재 선택된 실장님이 그날 휴무이거나 없으면
+  // 그날 근무 중(휴무 아님)인 첫 번째 실장님을 자동 선택한다.
+  function pickActiveGroomer(active) {
+    if (!active.length) {
+      state.groomer = null;
+      return;
+    }
+    if (!state.groomer || active.indexOf(state.groomer) === -1) {
+      state.groomer = active[0];
+    }
+  }
+
   function renderGroomerFilter() {
     var box = document.getElementById("groomerTabs");
     box.textContent = "";
     var dayData = store.days[state.selectedDate] || null;
     var active = getActiveGroomers(dayData);
+    pickActiveGroomer(active);
     if (!active.length) return;
-    if (state.groomer !== "전체" && active.indexOf(state.groomer) === -1) {
-      state.groomer = "전체";
-    }
-
-    var allBtn = document.createElement("button");
-    allBtn.type = "button";
-    allBtn.className = "pill";
-    allBtn.textContent = "전체";
-    allBtn.setAttribute("aria-pressed", String(state.groomer === "전체"));
-    allBtn.addEventListener("click", function () {
-      state.groomer = "전체";
-      renderGroomerFilter();
-      renderDay();
-    });
-    box.appendChild(allBtn);
 
     active.forEach(function (name) {
       var ev = evaluateGroomerDay(name, state.selectedDate, blocksFor(dayData, name));
@@ -965,6 +963,8 @@ h1 {
       emp.className = "empty";
       emp.textContent = "이 날짜는 아직 최신화 전이에요.\n예약 가능 여부는 아래 전화·문자로 편하게 문의해 주세요.";
       listEl.appendChild(emp);
+      renderGroomerFilter();
+      renderMonths();
       return;
     }
 
@@ -979,10 +979,8 @@ h1 {
       renderMonths();
       return;
     }
-    if (state.groomer !== "전체" && active.indexOf(state.groomer) === -1) {
-      state.groomer = "전체";
-    }
-    var targets = state.groomer === "전체" ? active : [state.groomer];
+    pickActiveGroomer(active);
+    var targets = [state.groomer];
     var openGroomers = 0;
     targets.forEach(function (name) {
       var ev = evaluateGroomerDay(name, state.selectedDate, blocksFor(data, name));
