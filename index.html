@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="강서구 펫마인드 애견미용 예약 가능 시간표 (30분마다 갱신)">
+<meta name="description" content="강서구 펫마인드 애견미용 예약 가능 시간표 (60분마다 갱신)">
 <title>펫마인드 미용가능 시간표</title>
 <style>
 :root {
@@ -66,7 +66,7 @@ html, body {
 }
 body {
   min-height: 100vh;
-  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  padding-bottom: calc(116px + env(safe-area-inset-bottom));
 }
 .wrap {
   max-width: 980px;
@@ -93,9 +93,15 @@ h1 {
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
-.updated {
-  font-size: 12.5px;
+.refresh-note {
+  font-size: 0.62em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--quiet);
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  h1 { font-size: 21px; }
 }
 .subtitle {
   margin: 0;
@@ -422,12 +428,17 @@ h1 {
   line-height: 1.5;
 }
 .vcount {
-  font-size: 0.78em;
+  margin-top: 10px;
+  text-align: center;
+  font-size: 9px;
+  line-height: 1.2;
   letter-spacing: .02em;
-  opacity: 0.55;
+  color: var(--faint);
+  opacity: .35;
   user-select: none;
   -webkit-user-select: none;
   pointer-events: none;
+  min-height: 11px;
 }
 .dock {
   position: fixed;
@@ -468,8 +479,7 @@ h1 {
 <div class="wrap">
   <header>
     <div class="title-row">
-      <h1>펫마인드 미용가능 시간표</h1>
-      <span class="updated">60분마다 갱신<span id="visitWrap" hidden>-<span class="vcount" id="visitCount" aria-hidden="true"></span></span></span>
+      <h1>펫마인드 미용가능 시간표<span class="refresh-note">(60분마다 갱신)</span></h1>
     </div>
     <p class="subtitle">(예약 시간만 확인 가능)</p>
   </header>
@@ -507,6 +517,7 @@ h1 {
           <div class="dur-row"><span class="dn">위생관리만</span><span class="dt">15분~30분</span></div>
         </div>
       </details>
+      <div class="vcount" id="visitCount" aria-hidden="true"></div>
     </section>
   </div>
 </div>
@@ -933,7 +944,7 @@ h1 {
   }
 
   loadData();
-  setInterval(loadData, 5 * 60 * 1000);
+  setInterval(loadData, 60 * 60 * 1000);
 })();
 </script>
 <script>
@@ -952,8 +963,6 @@ h1 {
     var n = Math.round(Number(v));
     if (!isFinite(n) || n <= 0) return;
     el.textContent = String(n);
-    var wrap = document.getElementById("visitWrap");
-    if (wrap) wrap.hidden = false;
     try { localStorage.setItem(LAST, String(n)); } catch (e) {}
   }
   function showCached() {
