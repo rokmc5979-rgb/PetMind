@@ -26,6 +26,22 @@
   --off-bg: #FCECEB;
   --off-fg: #A12B26;
   --off-dot: #D64545;
+  /* 실장님별 파스텔톤: A 변해은쌤 라벤더 / B 문쌤·안쌤 스카이블루 / C 김보라쌤 피치 */
+  --ga-bg: #EFE8FF;
+  --ga-fg: #5B459B;
+  --ga-line: #CBB9F5;
+  --ga-key: #5B459B;
+  --ga-on: #FFFFFF;
+  --gb-bg: #E3F3FF;
+  --gb-fg: #2A5D88;
+  --gb-line: #B3DAF7;
+  --gb-key: #2A5D88;
+  --gb-on: #FFFFFF;
+  --gc-bg: #FFEAE3;
+  --gc-fg: #9B4436;
+  --gc-line: #F6C2B5;
+  --gc-key: #9B4436;
+  --gc-on: #FFFFFF;
   --radius-card: 20px;
   --radius-inner: 12px;
 }
@@ -50,6 +66,21 @@
     --off-bg: rgb(214 69 69 / .20);
     --off-fg: #F89B96;
     --off-dot: #EF5A5A;
+    --ga-bg: rgb(167 148 255 / .18);
+    --ga-fg: #D5C6FF;
+    --ga-line: rgb(167 148 255 / .42);
+    --ga-key: #B7A2F5;
+    --ga-on: #1B1430;
+    --gb-bg: rgb(110 180 245 / .18);
+    --gb-fg: #B5DDFA;
+    --gb-line: rgb(110 180 245 / .42);
+    --gb-key: #9CCFF2;
+    --gb-on: #0E2334;
+    --gc-bg: rgb(255 150 125 / .18);
+    --gc-fg: #FFC9B8;
+    --gc-line: rgb(255 150 125 / .42);
+    --gc-key: #F7B7A6;
+    --gc-on: #33110A;
   }
 }
 * { box-sizing: border-box; }
@@ -157,13 +188,18 @@ h1 {
   background: var(--key);
   color: var(--on-key);
 }
-.pill.has-open {
-  background: var(--open-bg);
-  color: var(--open-fg);
+.tone-a { --t-bg: var(--ga-bg); --t-fg: var(--ga-fg); --t-line: var(--ga-line); --t-key: var(--ga-key); --t-on: var(--ga-on); }
+.tone-b { --t-bg: var(--gb-bg); --t-fg: var(--gb-fg); --t-line: var(--gb-line); --t-key: var(--gb-key); --t-on: var(--gb-on); }
+.tone-c { --t-bg: var(--gc-bg); --t-fg: var(--gc-fg); --t-line: var(--gc-line); --t-key: var(--gc-key); --t-on: var(--gc-on); }
+.pill.tone-tab {
+  background: var(--t-bg);
+  color: var(--t-fg);
+  box-shadow: inset 0 0 0 1.5px var(--t-line);
 }
-.pill.has-open[aria-pressed="true"] {
-  background: var(--open-dot);
-  color: var(--on-key);
+.pill.tone-tab[aria-pressed="true"] {
+  background: var(--t-key);
+  color: var(--t-on);
+  box-shadow: none;
 }
 .pill.today-btn {
   margin-left: auto;
@@ -330,6 +366,10 @@ h1 {
   margin-bottom: 14px;
   scrollbar-width: none;
 }
+.groomers-filter .pill {
+  padding: 0 12px;
+  font-size: 13px;
+}
 .groomers-filter::-webkit-scrollbar { display: none; }
 .g-list {
   display: flex;
@@ -337,7 +377,8 @@ h1 {
   gap: 12px;
 }
 .g-section {
-  background: var(--fill);
+  background: var(--t-bg, var(--fill));
+  border: 1px solid var(--t-line, transparent);
   border-radius: var(--radius-inner);
   padding: 12px;
   min-width: 0;
@@ -350,8 +391,27 @@ h1 {
   margin-bottom: 10px;
 }
 .g-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 7px;
   font-size: 15.5px;
   font-weight: 700;
+  color: var(--t-fg, var(--text));
+}
+.g-mark {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--t-key, var(--key));
+  flex: 0 0 auto;
+}
+.g-sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--t-fg, var(--quiet));
+  opacity: .78;
+  white-space: nowrap;
 }
 .badge {
   font-size: 12px;
@@ -375,24 +435,42 @@ h1 {
   padding: 9px 10px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   min-height: 48px;
   justify-content: center;
+  background: var(--card);
+  border: 1px solid var(--t-line, transparent);
 }
 .slot .time {
   font-size: 13px;
   font-weight: 700;
   line-height: 1.2;
+  color: var(--t-fg, var(--text));
 }
 .slot .st {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.2;
 }
-.slot.open { background: var(--open-bg); color: var(--open-fg); }
-.slot.ask { background: var(--ask-bg); color: var(--ask-fg); }
-.slot.busy { background: var(--card); color: var(--busy-fg); }
-.slot.off { background: var(--off-bg); color: var(--off-fg); }
+.slot .st-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  flex: 0 0 auto;
+}
+.slot.open .st { color: var(--open-fg); }
+.slot.open .st-dot { background: var(--open-dot); }
+.slot.ask { border-style: dashed; border-color: var(--ask-dot); }
+.slot.ask .st { color: var(--ask-fg); }
+.slot.ask .st-dot { background: var(--ask-dot); }
+.slot.busy .st { color: var(--busy-fg); }
+.slot.busy .st-dot { background: var(--busy-fg); }
+.slot.off .st { color: var(--off-fg); }
+.slot.off .st-dot { background: var(--off-dot); }
 
 .range-list {
   display: flex;
@@ -409,7 +487,7 @@ h1 {
   font-size: 13.5px;
 }
 .range-row .rs { font-size: 12.5px; font-weight: 600; }
-.range-row.busy { background: var(--card); color: var(--busy-fg); }
+.range-row.busy { background: var(--card); color: var(--busy-fg); border: 1px solid var(--t-line, transparent); }
 
 .empty {
   padding: 20px 14px;
@@ -540,12 +618,52 @@ h1 {
 
   var DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   var STATUS_LABEL = { open: "예약 가능", ask: "문의 필요", busy: "예약 마감", off: "휴무" };
+  var GROOMER_INFO = {
+    "변해은쌤": { label: "변해은쌤", tone: "a" },
+    "안쌤,문쌤": { label: "문쌤·안쌤", tone: "b" },
+    "김보라쌤": { label: "김보라쌤", tone: "c" }
+  };
+
+  function canonicalGroomer(name) {
+    var n = String(name == null ? "" : name).replace(/\s+/g, "");
+    if (n.indexOf("변해은") !== -1) return "변해은쌤";
+    if (n.indexOf("김보라") !== -1) return "김보라쌤";
+    if (n.indexOf("안쌤") !== -1 || n.indexOf("문쌤") !== -1) return "안쌤,문쌤";
+    return n;
+  }
+  function normalizeGroomers(list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (g) {
+      var c = canonicalGroomer(g);
+      if (c && out.indexOf(c) === -1) out.push(c);
+    });
+    return out;
+  }
+  function groomerInfo(name) {
+    var key = canonicalGroomer(name);
+    var info = GROOMER_INFO[key];
+    return {
+      key: key,
+      label: info ? info.label : key,
+      tone: info ? info.tone : ""
+    };
+  }
+  function blocksFor(dayData, name) {
+    if (!dayData) return [];
+    var key = canonicalGroomer(name);
+    if (Array.isArray(dayData[key])) return dayData[key];
+    var keys = Object.keys(dayData);
+    for (var i = 0; i < keys.length; i++) {
+      if (canonicalGroomer(keys[i]) === key) return dayData[keys[i]] || [];
+    }
+    return [];
+  }
 
   var store = { meta: DEFAULT_META, days: {} };
   var state = {
     selectedDate: sessionStorage.getItem("selectedDate") || DEFAULT_META.rangeStart,
     monthIdx: 0,
-    groomer: sessionStorage.getItem("selectedGroomer") || "전체"
+    groomer: "전체"
   };
   var months = [];
 
@@ -571,15 +689,16 @@ h1 {
   }
 
   function getAllowedSlots(groomer, dateStr) {
+    var info = groomerInfo(groomer);
     var dow = parseDate(dateStr).getDay();
-    if (groomer === "변해은쌤") return { label: "변해은쌤", slots: buildRangeSlots("12:00", "18:00") };
-    if (groomer === "김보라쌤") return { label: "김보라쌤", slots: buildRangeSlots("10:00", "16:00") };
-    if (groomer === "안쌤,문쌤") {
-      if (dow === 4 || dow === 5) return { label: "안쌤", slots: ["10:30", "12:30"] };
-      if (dateStr >= "2027-01-09" && dow === 6) return { label: "문쌤", slots: ["10:00", "12:00", "14:00"] };
-      return { label: "안쌤,문쌤", slots: [] };
+    if (info.key === "변해은쌤") return { label: info.label, sub: "12:00~18:00", slots: buildRangeSlots("12:00", "18:00") };
+    if (info.key === "김보라쌤") return { label: info.label, sub: "10:00~16:00", slots: buildRangeSlots("10:00", "16:00") };
+    if (info.key === "안쌤,문쌤") {
+      if (dow === 4 || dow === 5) return { label: info.label, sub: "안쌤 근무", slots: ["10:30", "12:30"] };
+      if (dateStr >= "2027-01-09" && dow === 6) return { label: info.label, sub: "문쌤 근무", slots: ["10:00", "12:00", "14:00"] };
+      return { label: info.label, sub: "", slots: [] };
     }
-    return { label: groomer, slots: buildRangeSlots("10:00", "18:00") };
+    return { label: info.label, sub: "", slots: buildRangeSlots("10:00", "18:00") };
   }
 
   function statusAtTime(blocks, timeStr) {
@@ -630,6 +749,7 @@ h1 {
 
   function evaluateGroomerDay(groomer, dateStr, blocks) {
     var rule = getAllowedSlots(groomer, dateStr);
+    var gKey = canonicalGroomer(groomer);
     var now = getKstNow();
     var items = [];
     var hasOpen = false, hasAsk = false, hasNonOff = false, hasAnyFutureSlot = false;
@@ -640,7 +760,7 @@ h1 {
       var st = statusAtTime(blocks, tm);
       if (st.status !== "off") hasNonOff = true;
       var isShortGap = st.status === "open" && remainingBeforeBlocked(blocks, tm) <= 60;
-      if ((groomer === "변해은쌤" && tm === "18:00" && st.status === "open") || isShortGap) {
+      if ((gKey === "변해은쌤" && tm === "18:00" && st.status === "open") || isShortGap) {
         hasAsk = true;
         items.push({ time: tm, status: "ask", note: "" });
       } else if (st.status === "open") {
@@ -658,7 +778,7 @@ h1 {
     else if (hasOpen) badge = { cls: "open", text: "예약 가능" };
     else if (hasAsk) badge = { cls: "ask", text: "문의 필요" };
     else badge = { cls: "busy", text: "마감" };
-    return { label: rule.label, items: items, badge: badge };
+    return { label: rule.label, sub: rule.sub, items: items, badge: badge };
   }
 
   function dayOverallStatus(data, dateStr) {
@@ -666,7 +786,7 @@ h1 {
     var groomers = store.meta.groomers;
     var hasOpen = false, hasAsk = false, offCount = 0;
     for (var i = 0; i < groomers.length; i++) {
-      var ev = evaluateGroomerDay(groomers[i], dateStr, data[groomers[i]] || []);
+      var ev = evaluateGroomerDay(groomers[i], dateStr, blocksFor(data, groomers[i]));
       if (ev.badge.cls === "off") offCount++;
       else if (ev.badge.cls === "open") hasOpen = true;
       else if (ev.badge.cls === "ask") hasAsk = true;
@@ -787,7 +907,7 @@ h1 {
   function getActiveGroomers(dayData) {
     if (!dayData) return [];
     return store.meta.groomers.filter(function (g) {
-      return evaluateGroomerDay(g, state.selectedDate, dayData[g] || []).badge.cls !== "off";
+      return evaluateGroomerDay(g, state.selectedDate, blocksFor(dayData, g)).badge.cls !== "off";
     });
   }
 
@@ -797,23 +917,32 @@ h1 {
     var dayData = store.days[state.selectedDate] || null;
     var active = getActiveGroomers(dayData);
     if (!active.length) return;
-    if (active.indexOf(state.groomer) === -1) {
-      var firstOpen = active.find(function (g) {
-        return evaluateGroomerDay(g, state.selectedDate, dayData[g] || []).badge.cls === "open";
-      });
-      state.groomer = firstOpen || active[0];
+    if (state.groomer !== "전체" && active.indexOf(state.groomer) === -1) {
+      state.groomer = "전체";
     }
+
+    var allBtn = document.createElement("button");
+    allBtn.type = "button";
+    allBtn.className = "pill";
+    allBtn.textContent = "전체";
+    allBtn.setAttribute("aria-pressed", String(state.groomer === "전체"));
+    allBtn.addEventListener("click", function () {
+      state.groomer = "전체";
+      renderGroomerFilter();
+      renderDay();
+    });
+    box.appendChild(allBtn);
+
     active.forEach(function (name) {
-      var ev = evaluateGroomerDay(name, state.selectedDate, dayData[name] || []);
+      var ev = evaluateGroomerDay(name, state.selectedDate, blocksFor(dayData, name));
+      var info = groomerInfo(name);
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "pill";
-      if (ev.badge.cls === "open") btn.className += " has-open";
+      btn.className = "pill tone-tab" + (info.tone ? " tone-" + info.tone : "");
       btn.textContent = ev.label;
       btn.setAttribute("aria-pressed", String(state.groomer === name));
       btn.addEventListener("click", function () {
         state.groomer = name;
-        sessionStorage.setItem("selectedGroomer", name);
         renderGroomerFilter();
         renderDay();
       });
@@ -850,25 +979,33 @@ h1 {
       renderMonths();
       return;
     }
-    if (active.indexOf(state.groomer) === -1) {
-      var firstOpen = active.find(function (g) {
-        return evaluateGroomerDay(g, state.selectedDate, data[g] || []).badge.cls === "open";
-      });
-      state.groomer = firstOpen || active[0];
+    if (state.groomer !== "전체" && active.indexOf(state.groomer) === -1) {
+      state.groomer = "전체";
     }
-    var targets = [state.groomer];
+    var targets = state.groomer === "전체" ? active : [state.groomer];
     var openGroomers = 0;
     targets.forEach(function (name) {
-      var ev = evaluateGroomerDay(name, state.selectedDate, data[name] || []);
+      var ev = evaluateGroomerDay(name, state.selectedDate, blocksFor(data, name));
+      var info = groomerInfo(name);
       if (ev.badge.cls === "open") openGroomers++;
 
       var sec = document.createElement("div");
-      sec.className = "g-section";
+      sec.className = "g-section" + (info.tone ? " tone-" + info.tone : "");
       var top = document.createElement("div");
       top.className = "g-top";
       var gName = document.createElement("div");
       gName.className = "g-name";
-      gName.textContent = ev.label;
+      var mark = document.createElement("i");
+      mark.className = "g-mark";
+      mark.setAttribute("aria-hidden", "true");
+      gName.appendChild(mark);
+      gName.appendChild(document.createTextNode(ev.label));
+      if (ev.sub) {
+        var sub = document.createElement("span");
+        sub.className = "g-sub";
+        sub.textContent = ev.sub;
+        gName.appendChild(sub);
+      }
       top.appendChild(gName);
       var badge = document.createElement("span");
       badge.className = "badge " + ev.badge.cls;
@@ -900,7 +1037,11 @@ h1 {
           t.textContent = item.time;
           var s = document.createElement("span");
           s.className = "st";
-          s.textContent = item.note ? (STATUS_LABEL[item.status] + " · " + item.note) : STATUS_LABEL[item.status];
+          var sDot = document.createElement("i");
+          sDot.className = "st-dot";
+          sDot.setAttribute("aria-hidden", "true");
+          s.appendChild(sDot);
+          s.appendChild(document.createTextNode(item.note ? (STATUS_LABEL[item.status] + " · " + item.note) : STATUS_LABEL[item.status]));
           cell.appendChild(t);
           cell.appendChild(s);
           gridEl.appendChild(cell);
@@ -911,7 +1052,7 @@ h1 {
     });
 
     var allOff = targets.length > 0 && store.meta.groomers.every(function (g) {
-      return evaluateGroomerDay(g, state.selectedDate, data[g] || []).badge.cls === "off";
+      return evaluateGroomerDay(g, state.selectedDate, blocksFor(data, g)).badge.cls === "off";
     });
     summary.textContent = allOff ? "미용휴무/매장만오픈" : "";
     renderGroomerFilter();
@@ -934,7 +1075,11 @@ h1 {
     fetch("./data.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (json) {
-        if (json && json.meta) store.meta = Object.assign({}, DEFAULT_META, json.meta);
+        if (json && json.meta) {
+          store.meta = Object.assign({}, DEFAULT_META, json.meta);
+          var normalized = normalizeGroomers(store.meta.groomers);
+          store.meta.groomers = normalized.length ? normalized : DEFAULT_META.groomers.slice();
+        }
         if (json && json.days) store.days = json.days;
         renderAll();
       })
