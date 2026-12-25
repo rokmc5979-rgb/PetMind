@@ -66,7 +66,7 @@ html, body {
 }
 body {
   min-height: 100vh;
-  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  padding-bottom: calc(116px + env(safe-area-inset-bottom));
 }
 .wrap {
   max-width: 980px;
@@ -421,6 +421,19 @@ h1 {
   color: var(--quiet);
   line-height: 1.5;
 }
+.vcount {
+  margin-top: 10px;
+  text-align: right;
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: .02em;
+  color: var(--faint);
+  opacity: .45;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+  min-height: 12px;
+}
 .dock {
   position: fixed;
   left: 0;
@@ -499,6 +512,7 @@ h1 {
           <div class="dur-row"><span class="dn">위생관리만</span><span class="dt">15분~30분</span></div>
         </div>
       </details>
+      <div class="vcount" id="visitCount" aria-hidden="true"></div>
     </section>
   </div>
 </div>
@@ -926,6 +940,54 @@ h1 {
 
   loadData();
   setInterval(loadData, 5 * 60 * 1000);
+})();
+</script>
+<script>
+(function () {
+  var el = document.getElementById("visitCount");
+  if (!el) return;
+  var BASE = "https://abacus.jasoncameron.dev";
+  var NS = "petmind-rokmc5979";
+  var KEY = "visits";
+  var FLAG = "pm_v_counted";
+  var LAST = "pm_v_last";
+  var host = location.hostname || "";
+  var isLocal = location.protocol === "file:" || host === "" || host === "localhost" || host === "127.0.0.1";
+
+  function show(v) {
+    var n = Math.round(Number(v));
+    if (!isFinite(n) || n <= 0) return;
+    el.textContent = String(n);
+    try { localStorage.setItem(LAST, String(n)); } catch (e) {}
+  }
+  function showCached() {
+    if (el.textContent) return;
+    try {
+      var last = localStorage.getItem(LAST);
+      if (last) show(last);
+    } catch (e) {}
+  }
+
+  var counted = false;
+  try { counted = sessionStorage.getItem(FLAG) === "1"; } catch (e) {}
+  var hit = !isLocal && !counted;
+  if (isLocal) showCached();
+
+  var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 4000);
+
+  fetch(BASE + "/" + (hit ? "hit" : "get") + "/" + NS + "/" + KEY,
+    ctrl ? { signal: ctrl.signal, cache: "no-store" } : { cache: "no-store" })
+    .then(function (r) {
+      if (!r.ok) throw r.status;
+      if (hit) { try { sessionStorage.setItem(FLAG, "1"); } catch (e) {} }
+      return r.json();
+    })
+    .then(function (json) {
+      if (json && typeof json.value === "number") show(json.value);
+    })
+    .catch(function () { showCached(); })
+    .then(function () { clearTimeout(timer); });
 })();
 </script>
 </body>
