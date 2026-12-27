@@ -31,7 +31,7 @@
   --sim-bg: #E6FBF7;
   --sim-fg: #0B6B62;
   --sim-line: #7FD8CE;
-  /* 실장님별 파스텔톤: A 변해은쌤 라벤더 / B 문보라쌤·안소현쌤 스카이블루 / C 김보라쌤 피치 */
+  /* 실장님별 파스텔톤: A 변해은쌤 라벤더 / B 안소현쌤·문보라쌤 스카이블루 / C 김보라쌤 피치 */
   --ga-bg: #EFE8FF;
   --ga-fg: #5B459B;
   --ga-line: #CBB9F5;
@@ -873,8 +873,9 @@ h1 {
   var STATUS_LABEL = { open: "예약 가능", ask: "문의 필요", busy: "예약 마감", off: "휴무" };
   var GROOMER_INFO = {
     "변해은쌤": { label: "변해은쌤", tone: "a" },
-    // data.json의 "안쌤,문쌤" 칸은 문보라쌤(주로 토요일)과 안소현쌤(주로 목·금요일)이
-    // 요일에 따라 한 칸을 나눠 쓰는 것이라 화면에는 풀네임으로 표시한다.
+    // data.json의 "안쌤,문쌤" 칸은 문보라쌤(토요일)과 안소현쌤(목·금요일)이
+    // 요일에 따라 한 칸을 나눠 쓰는 것이라, 화면 표기는 groomerDayName()이 요일별로
+    // 한 분 이름(목·금 안소현쌤, 토 문보라쌤)을 고르고 그 외 요일은 풀네임을 쓴다.
     "안쌤,문쌤": { label: "문보라쌤·안소현쌤", tone: "b" },
     "김보라쌤": { label: "김보라쌤", tone: "c" }
   };
@@ -967,9 +968,12 @@ h1 {
     if (info.key === "변해은쌤") return { label: info.label, sub: "12:00~18:00", slots: buildRangeSlots("12:00", "18:00") };
     if (info.key === "김보라쌤") return { label: info.label, sub: "10:00~16:00", slots: buildRangeSlots("10:00", "16:00") };
     if (info.key === "안쌤,문쌤") {
-      if (dow === 4 || dow === 5) return { label: info.label, sub: "안소현쌤 근무", slots: ["10:30", "12:30"] };
-      if (dateStr >= "2027-01-09" && dow === 6) return { label: info.label, sub: "문보라쌤 근무", slots: ["10:00", "12:00", "14:00"] };
-      return { label: info.label, sub: "", slots: [] };
+      // 목·금은 안소현쌤, 토요일은 문보라쌤만 근무한다. 화면 표기(탭·카드 헤더·동시미용)도
+      // 그날 근무하는 한 분의 이름만 쓰고, 내부 선택 키(info.key)는 "안쌤,문쌤" 그대로 둔다.
+      var dayLabel = groomerDayName(info.key, dateStr);
+      if (dow === 4 || dow === 5) return { label: dayLabel, sub: "", slots: ["10:30", "12:30"] };
+      if (dateStr >= "2027-01-09" && dow === 6) return { label: dayLabel, sub: "", slots: ["10:00", "12:00", "14:00"] };
+      return { label: dayLabel, sub: "", slots: [] };
     }
     return { label: info.label, sub: "", slots: buildRangeSlots("10:00", "18:00") };
   }
