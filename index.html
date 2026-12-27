@@ -26,6 +26,11 @@
   --off-bg: #FCECEB;
   --off-fg: #A12B26;
   --off-dot: #D64545;
+  /* 동시미용(두 마리) 표시색 */
+  --sim-dot: #0D9488;
+  --sim-bg: #E6FBF7;
+  --sim-fg: #0B6B62;
+  --sim-line: #7FD8CE;
   /* 실장님별 파스텔톤: A 변해은쌤 라벤더 / B 문쌤·안쌤 스카이블루 / C 김보라쌤 피치 */
   --ga-bg: #EFE8FF;
   --ga-fg: #5B459B;
@@ -66,6 +71,10 @@
     --off-bg: rgb(214 69 69 / .20);
     --off-fg: #F89B96;
     --off-dot: #EF5A5A;
+    --sim-dot: #2DD4BF;
+    --sim-bg: rgb(45 212 191 / .14);
+    --sim-fg: #7BEADB;
+    --sim-line: rgb(45 212 191 / .45);
     --ga-bg: rgb(167 148 255 / .18);
     --ga-fg: #D5C6FF;
     --ga-line: rgb(167 148 255 / .42);
@@ -309,6 +318,12 @@ h1 {
 .day-btn[aria-selected="true"] .num {
   font-weight: 700;
 }
+.day-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 5px;
+}
 .day-dot {
   width: 5px;
   height: 5px;
@@ -318,9 +333,16 @@ h1 {
 .day-dot.open { background: var(--open-dot); }
 .day-dot.ask { background: var(--ask-dot); }
 .day-dot.off { background: var(--off-dot); }
+.day-sim-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--sim-dot);
+}
 .day-btn[aria-selected="true"] .day-dot.open { background: #6EE7A0; }
 .day-btn[aria-selected="true"] .day-dot.ask { background: #FCD37D; }
 .day-btn[aria-selected="true"] .day-dot.off { background: #F89B96; }
+.day-btn[aria-selected="true"] .day-sim-dot { background: #7BEADB; }
 
 .legend {
   display: flex;
@@ -489,6 +511,236 @@ h1 {
 .range-row .rs { font-size: 12.5px; font-weight: 600; }
 .range-row.busy { background: var(--card); color: var(--busy-fg); border: 1px solid var(--t-line, transparent); }
 
+/* 동시미용 가능시간 */
+.pill.sim-tab {
+  background: var(--sim-bg);
+  color: var(--sim-fg);
+  box-shadow: inset 0 0 0 1.5px var(--sim-line);
+  font-weight: 700;
+}
+.pill.sim-tab[aria-pressed="true"] {
+  background: var(--sim-fg);
+  color: var(--card);
+  box-shadow: none;
+}
+.sim-box {
+  width: 100%;
+  appearance: none;
+  font: inherit;
+  text-align: left;
+  display: block;
+  border-radius: var(--radius-inner);
+  padding: 11px 12px;
+  margin-bottom: 12px;
+  background: var(--sim-bg);
+  border: 1px solid var(--sim-line);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.sim-box:active { transform: scale(.99); }
+.sim-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sim-box-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sim-fg);
+}
+.sim-box-more {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sim-fg);
+  opacity: .8;
+  white-space: nowrap;
+}
+.sim-box-empty {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--quiet);
+}
+.sim-box-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+}
+.sim-box-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  font-size: 12.5px;
+}
+.sim-box-time { font-weight: 700; color: var(--text); }
+.sim-box-dur { color: var(--quiet); font-weight: 600; font-size: 12px; }
+.sim-box-names { color: var(--quiet); font-size: 12px; }
+.sim-mini-badge, .sim-badge {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.sim-mini-badge { font-size: 11px; padding: 2px 7px; }
+.sim-badge { font-size: 12.5px; padding: 5px 10px; }
+.sim-mini-badge.open, .sim-badge.open { background: var(--open-bg); color: var(--open-fg); }
+.sim-mini-badge.ask, .sim-badge.ask {
+  background: var(--ask-bg);
+  color: var(--ask-fg);
+  box-shadow: inset 0 0 0 1px var(--ask-dot);
+}
+.sim-view-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sim-fg);
+  margin-bottom: 10px;
+}
+.sim-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sim-card {
+  border-radius: var(--radius-inner);
+  padding: 13px 13px 12px;
+  background: var(--open-bg);
+  border: 1px solid var(--open-dot);
+  min-width: 0;
+}
+.sim-card.ask {
+  background: var(--ask-bg);
+  border: 1.5px dashed var(--ask-dot);
+}
+.sim-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+}
+.sim-range {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  white-space: nowrap;
+}
+.sim-range .tilde { color: var(--quiet); font-weight: 600; margin: 0 2px; }
+.sim-head-side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sim-dur { font-size: 12.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+.sim-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.sim-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--t-bg, var(--card));
+  color: var(--t-fg, var(--text));
+  border: 1px solid var(--t-line, transparent);
+}
+.sim-chip .sim-chip-sub { font-weight: 600; opacity: .85; }
+.sim-chip.ask {
+  border-style: dashed;
+  border-color: var(--ask-dot);
+}
+.sim-chip.ask .sim-chip-sub { color: var(--ask-fg); opacity: 1; }
+.sim-subs {
+  margin-top: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sim-sub-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--quiet);
+}
+.sim-sub-time { font-weight: 700; color: var(--text); }
+.sim-sub-badge { font-weight: 700; }
+.sim-sub-badge.open { color: var(--open-fg); }
+.sim-sub-badge.ask { color: var(--ask-fg); }
+.sim-three {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sim-fg);
+}
+.sim-note {
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--quiet);
+  line-height: 1.5;
+}
+.sim-empty {
+  padding: 20px 14px;
+  text-align: center;
+  color: var(--quiet);
+  font-size: 13.5px;
+  line-height: 1.5;
+  background: var(--fill);
+  border-radius: var(--radius-inner);
+}
+.sim-call {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+  min-height: 48px;
+  border-radius: 12px;
+  background: var(--key);
+  color: var(--on-key);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+.sim-upcoming { margin-top: 16px; }
+.sim-upcoming-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--quiet);
+  margin-bottom: 6px;
+}
+.sim-upcoming-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sim-date-pill {
+  appearance: none;
+  border: 0;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 7px 11px;
+  background: var(--fill);
+  color: var(--text);
+  cursor: pointer;
+}
+.sim-date-pill[aria-pressed="true"] {
+  background: var(--key);
+  color: var(--on-key);
+}
+
 .empty {
   padding: 20px 14px;
   text-align: center;
@@ -573,6 +825,7 @@ h1 {
         <span><i class="swatch" style="background:var(--open-dot)"></i>예약 가능</span>
         <span><i class="swatch" style="background:var(--ask-dot)"></i>문의 필요</span>
         <span><i class="swatch" style="background:var(--off-dot)"></i>미용휴무/매장만오픈</span>
+        <span><i class="swatch" style="background:var(--sim-dot)"></i>2마리 동시 가능</span>
       </div>
     </section>
 
@@ -581,6 +834,7 @@ h1 {
         <h2 class="day-title" id="dayTitle">-</h2>
         <span class="day-summary" id="daySummary">불러오는 중...</span>
       </div>
+      <div id="simBox"></div>
       <div class="groomers-filter" id="groomerTabs"></div>
       <div class="g-list" id="groomerList"></div>
       <p class="notice">
@@ -620,16 +874,35 @@ h1 {
   var STATUS_LABEL = { open: "예약 가능", ask: "문의 필요", busy: "예약 마감", off: "휴무" };
   var GROOMER_INFO = {
     "변해은쌤": { label: "변해은쌤", tone: "a" },
-    "안쌤,문쌤": { label: "문쌤·안쌤", tone: "b" },
+    // data.json의 "안쌤,문쌤" 칸은 문보라쌤(주로 토요일)과 안소현쌤(주로 목·금요일)이
+    // 요일에 따라 한 칸을 나눠 쓰는 것이라 화면에는 풀네임으로 표시한다.
+    "안쌤,문쌤": { label: "문보라쌤·안소현쌤", tone: "b" },
     "김보라쌤": { label: "김보라쌤", tone: "c" }
   };
+  var SIM_MIN_MINUTES = 90;   // 두 마리 동시미용: 최소 1시간 30분 이상 겹치는 구간만
+  var SLOT_STEP_MIN = 30;     // 30분 간격 슬롯 한 칸의 길이
+  var SPARSE_SLOT_SPAN_MIN = 90; // 하루 두세 슬롯만 있는 문보라/안소현쌤 칸 한 타임의 최소 소요시간
 
   function canonicalGroomer(name) {
     var n = String(name == null ? "" : name).replace(/\s+/g, "");
     if (n.indexOf("변해은") !== -1) return "변해은쌤";
     if (n.indexOf("김보라") !== -1) return "김보라쌤";
-    if (n.indexOf("안쌤") !== -1 || n.indexOf("문쌤") !== -1) return "안쌤,문쌤";
+    if (n.indexOf("문보라") !== -1 || n.indexOf("안소현") !== -1 || n.indexOf("안쌤") !== -1 || n.indexOf("문쌤") !== -1) return "안쌤,문쌤";
     return n;
+  }
+
+  // 날짜에 따라 실제 근무하는 한 분의 이름. "안쌤,문쌤" 칸은 같은 날 두 명이
+  // 함께 일하는 것이 아니라 요일에 따라 한 분만 근무하므로 동시미용에서도 1명으로 센다.
+  function groomerDayName(name, dateStr) {
+    var key = canonicalGroomer(name);
+    if (key === "안쌤,문쌤") {
+      var dow = parseDate(dateStr).getDay();
+      if (dow === 4 || dow === 5) return "안소현쌤";
+      if (dow === 6) return "문보라쌤";
+      return "문보라쌤·안소현쌤";
+    }
+    var info = GROOMER_INFO[key];
+    return info ? info.label : key;
   }
   function normalizeGroomers(list) {
     var out = [];
@@ -663,7 +936,8 @@ h1 {
   var state = {
     selectedDate: sessionStorage.getItem("selectedDate") || DEFAULT_META.rangeStart,
     monthIdx: 0,
-    groomer: null
+    groomer: null,
+    view: "groomer"
   };
   var months = [];
 
@@ -694,8 +968,8 @@ h1 {
     if (info.key === "변해은쌤") return { label: info.label, sub: "12:00~18:00", slots: buildRangeSlots("12:00", "18:00") };
     if (info.key === "김보라쌤") return { label: info.label, sub: "10:00~16:00", slots: buildRangeSlots("10:00", "16:00") };
     if (info.key === "안쌤,문쌤") {
-      if (dow === 4 || dow === 5) return { label: info.label, sub: "안쌤 근무", slots: ["10:30", "12:30"] };
-      if (dateStr >= "2027-01-09" && dow === 6) return { label: info.label, sub: "문쌤 근무", slots: ["10:00", "12:00", "14:00"] };
+      if (dow === 4 || dow === 5) return { label: info.label, sub: "안소현쌤 근무", slots: ["10:30", "12:30"] };
+      if (dateStr >= "2027-01-09" && dow === 6) return { label: info.label, sub: "문보라쌤 근무", slots: ["10:00", "12:00", "14:00"] };
       return { label: info.label, sub: "", slots: [] };
     }
     return { label: info.label, sub: "", slots: buildRangeSlots("10:00", "18:00") };
@@ -797,6 +1071,210 @@ h1 {
     return "";
   }
 
+  // ---- 동시미용 가능시간 (두 마리 이상을 같은 시간에 미용할 수 있는 구간) ----
+  function fmtDuration(mins) {
+    var h = Math.floor(mins / 60), m = mins % 60;
+    if (h && m) return h + "시간 " + m + "분";
+    if (h) return h + "시간";
+    return m + "분";
+  }
+  function fmtMin(minute) {
+    return fromMin(minute);
+  }
+
+  // 실장님 한 분이 그날 "예약 가능 / 문의 필요"인 시간 슬롯을 시간 칸으로 바꾼다.
+  // evaluateGroomerDay와 똑같은 규칙(근무 슬롯, 지난 시간 제외, 마감 임박 문의 필요,
+  // 변해은쌤 18:00 문의 필요)을 쓰므로 실장님 탭에 보이는 내용과 어긋나지 않는다.
+  // 30분 간격 표는 슬롯 하나를 [T, T+30) 한 칸으로,
+  // 하루 두세 칸만 있는 문보라/안소현쌤 칸은 한 타임 최소 소요시간(90분)으로 [T, T+90) 구간을 잡는다.
+  function availabilityCells(groomer, dateStr, blocks, now) {
+    var rule = getAllowedSlots(groomer, dateStr);
+    if (!rule.slots.length) return [];
+    var gKey = canonicalGroomer(groomer);
+    var sparse = gKey === "안쌤,문쌤";
+    var cells = [];
+    for (var i = 0; i < rule.slots.length; i++) {
+      var tm = rule.slots[i];
+      if (isSlotExpired(dateStr, tm, now)) continue;
+      var st = statusAtTime(blocks, tm);
+      var status = null, note = "";
+      var isShortGap = st.status === "open" && remainingBeforeBlocked(blocks, tm) <= 60;
+      if ((gKey === "변해은쌤" && tm === "18:00" && st.status === "open") || isShortGap) {
+        status = "ask";
+      } else if (st.status === "open") {
+        status = "open";
+      } else if (st.status === "ask") {
+        status = "ask";
+        note = st.note || "";
+      }
+      if (!status) continue;
+      var start = toMin(tm);
+      var end = sparse ? start + SPARSE_SLOT_SPAN_MIN : start + SLOT_STEP_MIN;
+      cells.push({ start: start, end: end, status: status, note: note });
+    }
+    return cells;
+  }
+
+  function cellAt(cells, minute) {
+    for (var i = 0; i < cells.length; i++) {
+      if (cells[i].start <= minute && minute < cells[i].end) return cells[i];
+    }
+    return null;
+  }
+
+  // 날짜 하나의 동시미용 가능 블록 목록.
+  // 모든 경계점으로 시간을 잘라, 한 조각에 2명 이상 가능(open/ask)한 연속 구간을 블록으로 묶고
+  // 90분 미만 블록은 버린다. 블록 안에서 2명 이상 모두 open인 부분이 90분 이상이면 '바로 가능'(open),
+  // 그렇지 않고 ask를 포함해야 2명이 되는 블록이면 '문의 포함'(ask).
+  function computeSimultaneousSlots(dayData, dateStr) {
+    dateStr = dateStr || state.selectedDate;
+    if (!dayData) return [];
+    var now = getKstNow();
+    var groomers = store.meta.groomers;
+    var order = [];
+    var cellsByKey = {};
+    var points = [];
+    groomers.forEach(function (name) {
+      var key = canonicalGroomer(name);
+      if (order.indexOf(key) !== -1) return;
+      order.push(key);
+      var cells = availabilityCells(name, dateStr, blocksFor(dayData, name), now);
+      cellsByKey[key] = cells;
+      cells.forEach(function (c) { points.push(c.start); points.push(c.end); });
+    });
+    points.sort(function (a, b) { return a - b; });
+    var uniq = [];
+    for (var p = 0; p < points.length; p++) {
+      if (p === 0 || points[p] !== points[p - 1]) uniq.push(points[p]);
+    }
+    if (uniq.length < 2) return [];
+
+    var slices = [];
+    for (var i = 0; i < uniq.length - 1; i++) {
+      var a = uniq[i], b = uniq[i + 1];
+      if (b <= a) continue;
+      var openList = [], askList = [];
+      for (var j = 0; j < order.length; j++) {
+        var key2 = order[j];
+        var c = cellAt(cellsByKey[key2] || [], a);
+        if (!c) continue;
+        var person = { key: key2, name: groomerDayName(key2, dateStr), note: c.note || "" };
+        if (c.status === "open") openList.push(person);
+        else askList.push(person);
+      }
+      if (openList.length + askList.length < 2) continue;
+      slices.push({ start: a, end: b, open: openList, ask: askList });
+    }
+    if (!slices.length) return [];
+
+    // 인접한 '2명 이상 가능' 조각을 하나의 블록으로
+    var rawBlocks = [];
+    var cur = null;
+    slices.forEach(function (s) {
+      if (cur && cur.end === s.start) {
+        cur.end = s.end;
+        cur.slices.push(s);
+      } else {
+        cur = { start: s.start, end: s.end, slices: [s] };
+        rawBlocks.push(cur);
+      }
+    });
+
+    var out = [];
+    rawBlocks.forEach(function (blk) {
+      var minutes = blk.end - blk.start;
+      if (minutes < SIM_MIN_MINUTES) return;
+
+      // 바로 가능 / 문의 포함 세부 구간
+      var subs = [];
+      var threeSpans = [];
+      blk.slices.forEach(function (s) {
+        var kind = s.open.length >= 2 ? "open" : "ask";
+        var last = subs.length ? subs[subs.length - 1] : null;
+        if (last && last.kind === kind && last.end === s.start) {
+          last.end = s.end;
+        } else {
+          last = { start: s.start, end: s.end, kind: kind, askPeople: [] };
+          subs.push(last);
+        }
+        // 이 조각에서 문의가 필요한 실장님 + 메모
+        s.ask.forEach(function (ap) {
+          var found = null;
+          for (var k = 0; k < last.askPeople.length; k++) {
+            if (last.askPeople[k].key === ap.key) { found = last.askPeople[k]; break; }
+          }
+          if (!found) {
+            found = { key: ap.key, name: ap.name, note: ap.note || "" };
+            last.askPeople.push(found);
+          } else if (!found.note && ap.note) {
+            found.note = ap.note;
+          }
+        });
+        if (s.open.length + s.ask.length >= 3) {
+          var t3 = threeSpans.length ? threeSpans[threeSpans.length - 1] : null;
+          if (t3 && t3.end === s.start) t3.end = s.end;
+          else threeSpans.push({ start: s.start, end: s.end });
+        }
+      });
+      var longestOpen = 0;
+      subs.forEach(function (sb) {
+        if (sb.kind === "open" && (sb.end - sb.start) > longestOpen) longestOpen = sb.end - sb.start;
+      });
+      var kind = longestOpen >= SIM_MIN_MINUTES ? "open" : "ask";
+
+      // 실장님별 참여 구간
+      var peopleMap = {};
+      var peopleOrder = [];
+      function addSpan(person, s, e, status, note) {
+        var rec = peopleMap[person.key];
+        if (!rec) {
+          rec = peopleMap[person.key] = { key: person.key, name: person.name, spans: [] };
+          peopleOrder.push(person.key);
+        }
+        var lst = rec.spans;
+        var tail = lst.length ? lst[lst.length - 1] : null;
+        if (tail && tail.end === s && tail.status === status && tail.note === (note || "")) {
+          tail.end = e;
+        } else {
+          lst.push({ start: s, end: e, status: status, note: note || "" });
+        }
+      }
+      blk.slices.forEach(function (s) {
+        s.open.forEach(function (g) { addSpan(g, s.start, s.end, "open", ""); });
+        s.ask.forEach(function (g) { addSpan(g, s.start, s.end, "ask", g.note); });
+      });
+      // 실장님 순서는 store.meta.groomers 순
+      var people = [];
+      order.forEach(function (key) {
+        if (peopleMap[key]) people.push(peopleMap[key]);
+      });
+      people.forEach(function (pp) {
+        var hasOpen = false, hasAsk = false;
+        pp.spans.forEach(function (sp) {
+          if (sp.status === "open") hasOpen = true; else hasAsk = true;
+        });
+        pp.status = hasAsk ? (hasOpen ? "mixed" : "ask") : "open";
+        pp.full = pp.spans.length === 1 && pp.spans[0].start === blk.start && pp.spans[0].end === blk.end && pp.spans[0].status === "open";
+      });
+
+      out.push({
+        start: fmtMin(blk.start),
+        end: fmtMin(blk.end),
+        startMin: blk.start,
+        endMin: blk.end,
+        minutes: minutes,
+        dur: fmtDuration(minutes),
+        kind: kind,
+        subs: subs.map(function (sb) {
+          return { start: fmtMin(sb.start), end: fmtMin(sb.end), kind: sb.kind, askPeople: sb.askPeople };
+        }),
+        people: people,
+        threeSpans: threeSpans.map(function (t) { return { start: fmtMin(t.start), end: fmtMin(t.end) }; })
+      });
+    });
+    return out;
+  }
+
   function initMonths() {
     var startDate = parseDate(store.meta.rangeStart);
     var endDate = parseDate(store.meta.rangeEnd);
@@ -883,13 +1361,21 @@ h1 {
       num.className = "num";
       num.textContent = String(d);
       btn.appendChild(num);
+      var dotWrap = document.createElement("span");
+      dotWrap.className = "day-dots";
       var dot = document.createElement("span");
       dot.className = "day-dot";
       if (inRange) {
         var overall = dayOverallStatus(store.days[key] || null, key);
         if (overall) dot.classList.add(overall);
       }
-      btn.appendChild(dot);
+      dotWrap.appendChild(dot);
+      if (inRange && computeSimultaneousSlots(store.days[key] || null, key).length) {
+        var simDot = document.createElement("i");
+        simDot.className = "day-sim-dot";
+        dotWrap.appendChild(simDot);
+      }
+      btn.appendChild(dotWrap);
       if (inRange) {
         (function (k) {
           btn.addEventListener("click", function () {
@@ -938,14 +1424,296 @@ h1 {
       btn.type = "button";
       btn.className = "pill tone-tab" + (info.tone ? " tone-" + info.tone : "");
       btn.textContent = ev.label;
-      btn.setAttribute("aria-pressed", String(state.groomer === name));
+      btn.setAttribute("aria-pressed", String(state.view === "groomer" && state.groomer === name));
       btn.addEventListener("click", function () {
+        state.view = "groomer";
         state.groomer = name;
-        renderGroomerFilter();
         renderDay();
       });
       box.appendChild(btn);
     });
+
+    // 실장님 탭 옆의 동시미용 탭 (별도 화면)
+    var simBtn = document.createElement("button");
+    simBtn.type = "button";
+    simBtn.className = "pill sim-tab";
+    simBtn.textContent = "동시미용";
+    simBtn.setAttribute("aria-pressed", String(state.view === "sim"));
+    simBtn.addEventListener("click", function () {
+      state.view = "sim";
+      renderDay();
+    });
+    box.appendChild(simBtn);
+  }
+
+  function timeRangeText(start, end) {
+    return start + "~" + end;
+  }
+
+  // 실장님 시간표 화면 위에 컴팩트하게 보이는 (동시미용 가능시간) 박스
+  function renderSimBox(dayData, blocks) {
+    var box = document.getElementById("simBox");
+    box.textContent = "";
+    if (!dayData) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sim-box";
+    btn.setAttribute("aria-label", "(동시미용 가능시간) 자세히 보기");
+    var head = document.createElement("div");
+    head.className = "sim-box-head";
+    var ttl = document.createElement("span");
+    ttl.className = "sim-box-title";
+    ttl.textContent = "(동시미용 가능시간)";
+    head.appendChild(ttl);
+    var more = document.createElement("span");
+    more.className = "sim-box-more";
+    more.textContent = "자세히 ›";
+    head.appendChild(more);
+    btn.appendChild(head);
+
+    if (!blocks.length) {
+      var none = document.createElement("div");
+      none.className = "sim-box-empty";
+      none.textContent = "없음 · 문의 필요";
+      btn.appendChild(none);
+    } else {
+      var list = document.createElement("div");
+      list.className = "sim-box-list";
+      blocks.forEach(function (b) {
+        var row = document.createElement("div");
+        row.className = "sim-box-row";
+        var time = document.createElement("span");
+        time.className = "sim-box-time";
+        time.textContent = timeRangeText(b.start, b.end);
+        row.appendChild(time);
+        var dur = document.createElement("span");
+        dur.className = "sim-box-dur";
+        dur.textContent = b.dur;
+        row.appendChild(dur);
+        var st = document.createElement("span");
+        st.className = "sim-mini-badge " + b.kind;
+        st.textContent = b.kind === "open" ? "바로 가능" : "문의 포함";
+        row.appendChild(st);
+        var names = document.createElement("span");
+        names.className = "sim-box-names";
+        names.textContent = b.people.map(function (p) { return p.name; }).join(" · ");
+        row.appendChild(names);
+        list.appendChild(row);
+      });
+      btn.appendChild(list);
+    }
+    btn.addEventListener("click", function () {
+      state.view = "sim";
+      renderDay();
+    });
+    box.appendChild(btn);
+  }
+
+  function personCoversBlock(p, blockStartMin, blockEndMin) {
+    if (!p.spans.length) return false;
+    if (p.spans[0].start !== blockStartMin) return false;
+    if (p.spans[p.spans.length - 1].end !== blockEndMin) return false;
+    for (var i = 1; i < p.spans.length; i++) {
+      if (p.spans[i].start !== p.spans[i - 1].end) return false;
+    }
+    return true;
+  }
+
+  function personSpansText(p, blockStartMin, blockEndMin) {
+    if (personCoversBlock(p, blockStartMin, blockEndMin)) return "";
+    return p.spans.map(function (sp) {
+      var s = timeRangeText(fmtMin(sp.start), fmtMin(sp.end));
+      if (sp.status === "ask") s += sp.note ? (" " + sp.note) : " 문의";
+      return s;
+    }).join(", ");
+  }
+
+  function personAskText(p) {
+    var notes = [];
+    var spans = [];
+    p.spans.forEach(function (sp) {
+      if (sp.status !== "ask") return;
+      spans.push(sp);
+      if (sp.note && notes.indexOf(sp.note) === -1) notes.push(sp.note);
+    });
+    if (!spans.length) return "";
+    var txt = spans.map(function (sp) { return timeRangeText(fmtMin(sp.start), fmtMin(sp.end)); }).join(", ") + " 문의 필요";
+    if (notes.length) txt += "(" + notes.join(" · ") + ")";
+    return txt;
+  }
+
+  function buildSimCard(b) {
+    var card = document.createElement("div");
+    card.className = "sim-card " + b.kind;
+
+    var head = document.createElement("div");
+    head.className = "sim-card-head";
+    var range = document.createElement("div");
+    range.className = "sim-range";
+    range.appendChild(document.createTextNode(b.start));
+    var tilde = document.createElement("span");
+    tilde.className = "tilde";
+    tilde.textContent = "~";
+    range.appendChild(tilde);
+    range.appendChild(document.createTextNode(b.end));
+    head.appendChild(range);
+    var side = document.createElement("div");
+    side.className = "sim-head-side";
+    var dur = document.createElement("span");
+    dur.className = "sim-dur";
+    dur.textContent = b.dur;
+    side.appendChild(dur);
+    var badge = document.createElement("span");
+    badge.className = "sim-badge " + b.kind;
+    badge.textContent = b.kind === "open" ? "바로 가능" : "문의 포함";
+    side.appendChild(badge);
+    head.appendChild(side);
+    card.appendChild(head);
+
+    // 참여 실장님 칩 (파스텔 색 유지)
+    var peopleEl = document.createElement("div");
+    peopleEl.className = "sim-people";
+    b.people.forEach(function (p) {
+      var info = groomerInfo(p.key);
+      var chip = document.createElement("span");
+      chip.className = "sim-chip" + (info.tone ? " tone-" + info.tone : "") + (p.status !== "open" ? " ask" : "");
+      chip.appendChild(document.createTextNode(p.name));
+      var subParts = [];
+      var coversAll = personCoversBlock(p, b.startMin, b.endMin);
+      var spansText = personSpansText(p, b.startMin, b.endMin);
+      if (spansText) subParts.push(spansText);
+      if (p.status !== "open" && coversAll) subParts.push(personAskText(p));
+      if (subParts.length) {
+        var sub = document.createElement("span");
+        sub.className = "sim-chip-sub";
+        sub.textContent = subParts.join(" · ");
+        chip.appendChild(sub);
+      }
+      peopleEl.appendChild(chip);
+    });
+    card.appendChild(peopleEl);
+
+    // 바로 가능 / 문의 포함이 섞인 블록은 세부 구간을 보여 준다
+    var hasAskSub = b.subs.some(function (sb) { return sb.kind === "ask"; });
+    if (b.subs.length > 1 || hasAskSub) {
+      var subsEl = document.createElement("div");
+      subsEl.className = "sim-subs";
+      b.subs.forEach(function (sb) {
+        var row = document.createElement("div");
+        row.className = "sim-sub-row";
+        var t = document.createElement("span");
+        t.className = "sim-sub-time";
+        t.textContent = timeRangeText(sb.start, sb.end);
+        row.appendChild(t);
+        var k = document.createElement("span");
+        k.className = "sim-sub-badge " + sb.kind;
+        k.textContent = sb.kind === "open" ? "바로 가능" : "문의 포함";
+        row.appendChild(k);
+        if (sb.kind === "ask" && sb.askPeople && sb.askPeople.length) {
+          var who = document.createElement("span");
+          who.textContent = sb.askPeople.map(function (ap) {
+            return ap.name + (ap.note ? " " + ap.note : "");
+          }).join(", ");
+          row.appendChild(who);
+        }
+        subsEl.appendChild(row);
+      });
+      card.appendChild(subsEl);
+    }
+
+    if (b.threeSpans && b.threeSpans.length) {
+      var three = document.createElement("div");
+      three.className = "sim-three";
+      var whole = b.threeSpans.length === 1 && b.threeSpans[0].start === b.start && b.threeSpans[0].end === b.end;
+      three.textContent = whole
+        ? "3명 가능"
+        : "3명 가능 " + b.threeSpans.map(function (t) { return timeRangeText(t.start, t.end); }).join(", ");
+      card.appendChild(three);
+    }
+    return card;
+  }
+
+  // 선택한 날짜 이후(포함) 동시미용 가능일을 가까운 순으로 최대 max개
+  function upcomingSimDates(max) {
+    var out = [];
+    var keys = Object.keys(store.days).sort();
+    for (var i = 0; i < keys.length && out.length < max; i++) {
+      var k = keys[i];
+      if (k < state.selectedDate) continue;
+      if (computeSimultaneousSlots(store.days[k], k).length) out.push(k);
+    }
+    return out;
+  }
+
+  function renderSimView(dayData, blocks) {
+    var listEl = document.getElementById("groomerList");
+    var wrap = document.createElement("div");
+    wrap.className = "sim-view";
+    var heading = document.createElement("div");
+    heading.className = "sim-view-title";
+    heading.textContent = "(동시미용 가능시간)";
+    wrap.appendChild(heading);
+
+    if (!blocks.length) {
+      var none = document.createElement("div");
+      none.className = "sim-empty";
+      none.textContent = "이 날은 1시간 30분 이상 동시미용 가능시간이 없습니다.";
+      wrap.appendChild(none);
+      var phone = store.meta.phone || "010-2160-7524";
+      var call = document.createElement("a");
+      call.className = "sim-call";
+      call.setAttribute("href", "tel:" + String(phone).replace(/[^0-9+]/g, ""));
+      call.textContent = "전화 문의 · " + phone;
+      wrap.appendChild(call);
+    } else {
+      var cards = document.createElement("div");
+      cards.className = "sim-cards";
+      blocks.forEach(function (b) { cards.appendChild(buildSimCard(b)); });
+      wrap.appendChild(cards);
+    }
+
+    var upcoming = upcomingSimDates(6);
+    if (upcoming.length) {
+      var upEl = document.createElement("div");
+      upEl.className = "sim-upcoming";
+      var ut = document.createElement("div");
+      ut.className = "sim-upcoming-title";
+      ut.textContent = "동시미용 가능한 날";
+      upEl.appendChild(ut);
+      var ul = document.createElement("div");
+      ul.className = "sim-upcoming-list";
+      upcoming.forEach(function (k) {
+        var dt = parseDate(k);
+        var pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "sim-date-pill";
+        pill.setAttribute("aria-pressed", String(k === state.selectedDate));
+        pill.textContent = (dt.getMonth() + 1) + "/" + dt.getDate() + "(" + DOW_KO[dt.getDay()] + ")";
+        pill.addEventListener("click", function () {
+          state.selectedDate = k;
+          sessionStorage.setItem("selectedDate", k);
+          var td = parseDate(k);
+          for (var j = 0; j < months.length; j++) {
+            if (months[j].y === td.getFullYear() && months[j].m === td.getMonth()) {
+              state.monthIdx = j;
+              break;
+            }
+          }
+          renderMonths();
+          renderCalendar();
+          renderDay();
+        });
+        ul.appendChild(pill);
+      });
+      upEl.appendChild(ul);
+      wrap.appendChild(upEl);
+    }
+
+    var note = document.createElement("p");
+    note.className = "sim-note";
+    note.textContent = "두 마리 모두 최소 1시간 30분 이상 미용할 수 있는 겹침 구간만 표시합니다. [문의 포함] 시간대는 견종·미용 항목(예: 부분미용만, 목욕)에 따라 달라질 수 있으니 전화로 확인해 주세요. 문보라쌤은 주로 토요일, 안소현쌤은 주로 목·금요일 근무합니다.";
+    wrap.appendChild(note);
+    listEl.appendChild(wrap);
   }
 
   function renderDay() {
@@ -955,7 +1723,9 @@ h1 {
     var data = store.days[state.selectedDate] || null;
     var summary = document.getElementById("daySummary");
     var listEl = document.getElementById("groomerList");
+    var simBoxEl = document.getElementById("simBox");
     listEl.textContent = "";
+    simBoxEl.textContent = "";
 
     if (!data) {
       summary.textContent = "업데이트 대기";
@@ -979,7 +1749,19 @@ h1 {
       renderMonths();
       return;
     }
+
+    var simBlocks = computeSimultaneousSlots(data, state.selectedDate);
+
+    if (state.view === "sim") {
+      // 동시미용 탭: 실장님 자동 선택은 그대로 두고 화면만 동시미용으로 보여 준다
+      renderGroomerFilter();
+      renderSimView(data, simBlocks);
+      renderMonths();
+      return;
+    }
+
     pickActiveGroomer(active);
+    renderSimBox(data, simBlocks);
     var targets = [state.groomer];
     var openGroomers = 0;
     targets.forEach(function (name) {
