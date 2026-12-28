@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="강서구 펫마인드 애견미용 예약 가능 시간표 (60분마다 갱신)">
+<meta name="description" content="강서구 펫마인드 애견미용 예약 가능 시간표 (30분마다 갱신)">
 <title>펫마인드 미용가능 시간표</title>
 <style>
 :root {
@@ -808,7 +808,7 @@ h1 {
 <div class="wrap">
   <header>
     <div class="title-row">
-      <h1>펫마인드 미용가능 시간표<span class="refresh-note">(60분마다 갱신)</span></h1>
+      <h1>펫마인드 미용가능 시간표<span class="refresh-note">(30분마다 갱신)</span></h1>
     </div>
     <p class="subtitle">(예약 시간만 확인 가능)</p>
   </header>
@@ -1871,8 +1871,32 @@ h1 {
       });
   }
 
+  // 자동 갱신: 한국 시간 09:00~21:00은 30분마다, 그 외 시간은 2시간마다.
+  // 야간에 2시간을 기다리다 09:00 경계를 넘기지 않도록 09:00에 맞춰 앞당긴다.
+  function nextRefreshDelay(now) {
+    var KST_OFFSET = 9 * 60 * 60 * 1000;
+    var DAY = 24 * 60 * 60 * 1000;
+    var OPEN = 9 * 60 * 60 * 1000;        // 09:00 KST
+    var CLOSE = 21 * 60 * 60 * 1000;      // 21:00 KST
+    var HALF_HOUR = 30 * 60 * 1000;
+    var TWO_HOURS = 2 * 60 * 60 * 1000;
+    var d = new Date((now == null ? Date.now() : now) + KST_OFFSET);
+    var curMs = ((d.getUTCHours() * 60 + d.getUTCMinutes()) * 60 + d.getUTCSeconds()) * 1000 + d.getUTCMilliseconds();
+    if (curMs >= OPEN && curMs < CLOSE) return HALF_HOUR;
+    var untilOpen = curMs < OPEN ? (OPEN - curMs) : (DAY - curMs + OPEN);
+    if (untilOpen > 0 && untilOpen < TWO_HOURS) return untilOpen;
+    return TWO_HOURS;
+  }
+
+  function scheduleRefresh() {
+    setTimeout(function () {
+      loadData();
+      scheduleRefresh();
+    }, nextRefreshDelay());
+  }
+
   loadData();
-  setInterval(loadData, 60 * 60 * 1000);
+  scheduleRefresh();
 })();
 </script>
 <script>
