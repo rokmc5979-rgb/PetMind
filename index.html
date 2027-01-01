@@ -899,6 +899,8 @@ h1 {
       var dow = parseDate(dateStr).getDay();
       if (dow === 4 || dow === 5) return "안소현쌤";
       if (dow === 6) return "문보라쌤";
+      // 2027-01-03(일)은 원래 일요일 근무가 아니지만 티피에 안소현쌤 예약이 잡혀 있는 변동 근무일
+      if (dateStr === "2027-01-03") return "안소현쌤";
       return "문보라쌤·안소현쌤";
     }
     var info = GROOMER_INFO[key];
@@ -954,6 +956,25 @@ h1 {
     for (var m = toMin(startStr); m <= toMin(endStr); m += 30) out.push(fromMin(m));
     return out;
   }
+  // data.json에 실제 open/ask 블록이 있는 변동 근무일(예: 2027-01-03 일요일 안소현쌤)은
+  // open/ask 블록의 가장 이른 시작부터 가장 늦은 끝까지 30분 간격 슬롯을 만든다.
+  // 끝 경계(예: 20:00)는 슬롯 시작 시각이 아니라 퇴근 시간이라 포함하지 않는다.
+  function irregularSlots(blocks) {
+    if (!Array.isArray(blocks) || !blocks.length) return [];
+    var hasWork = false, minStart = null, maxEnd = null;
+    for (var i = 0; i < blocks.length; i++) {
+      var b = blocks[i];
+      if (b.status !== "open" && b.status !== "ask") continue;
+      hasWork = true;
+      var s = toMin(b.start), e = toMin(b.end);
+      if (minStart === null || s < minStart) minStart = s;
+      if (maxEnd === null || e > maxEnd) maxEnd = e;
+    }
+    if (!hasWork) return [];
+    var out = [];
+    for (var m = minStart; m < maxEnd; m += SLOT_STEP_MIN) out.push(fromMin(m));
+    return out;
+  }
   function fmtDate(d) {
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
@@ -962,7 +983,7 @@ h1 {
     return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
   }
 
-  function getAllowedSlots(groomer, dateStr) {
+  function getAllowedSlots(groomer, dateStr, blocks) {
     var info = groomerInfo(groomer);
     var dow = parseDate(dateStr).getDay();
     if (info.key === "변해은쌤") return { label: info.label, sub: "12:00~18:00", slots: buildRangeSlots("12:00", "18:00") };
@@ -971,9 +992,11 @@ h1 {
       // 목·금은 안소현쌤, 토요일은 문보라쌤만 근무한다. 화면 표기(탭·카드 헤더·동시미용)도
       // 그날 근무하는 한 분의 이름만 쓰고, 내부 선택 키(info.key)는 "안쌤,문쌤" 그대로 둔다.
       var dayLabel = groomerDayName(info.key, dateStr);
-      if (dow === 4 || dow === 5) return { label: dayLabel, sub: "", slots: ["10:30", "12:30"] };
-      if (dateStr >= "2027-01-09" && dow === 6) return { label: dayLabel, sub: "", slots: ["10:00", "12:00", "14:00"] };
-      return { label: dayLabel, sub: "", slots: [] };
+      if (dow === 4 || dow === 5) return { label: dayLabel, sub: "", slots: ["10:30", "12:30"], sparse: true };
+      if (dateStr >= "2027-01-09" && dow === 6) return { label: dayLabel, sub: "", slots: ["10:00", "12:00", "14:00"], sparse: true };
+      // 그 밖의 날(일요일 변동 근무 등)은 data.json에 실제 open/ask 블록이 있을 때만 30분 슬롯으로 표시
+      if (blocks == null) blocks = blocksFor(store.days[dateStr] || null, info.key);
+      return { label: dayLabel, sub: "", slots: irregularSlots(blocks), sparse: false };
     }
     return { label: info.label, sub: "", slots: buildRangeSlots("10:00", "18:00") };
   }
@@ -1013,19 +1036,27 @@ h1 {
     if (!blocks || !blocks.length) return 999;
     var t = toMin(timeStr);
     var nextStart = null;
+    var dayEnd = null;
     for (var i = 0; i < blocks.length; i++) {
       var b = blocks[i];
+      var e = toMin(b.end);
+      if (dayEnd === null || e > dayEnd) dayEnd = e;
       if (b.status !== "busy" && b.status !== "off") continue;
       var s = toMin(b.start);
       if (s > t && (nextStart === null || s < nextStart)) {
         nextStart = s;
       }
     }
+    // 퇴근(근무 종료) 시간도 마감 경계로 본다. 뒤에 off 블록이 없어도
+    // 종료까지 1시간~30분만 남은 빈 시간은 전체미용(1시간 30분)이 어려워 문의 필요.
+    if (dayEnd !== null && dayEnd > t && (nextStart === null || dayEnd < nextStart)) {
+      nextStart = dayEnd;
+    }
     return nextStart === null ? 999 : (nextStart - t);
   }
 
   function evaluateGroomerDay(groomer, dateStr, blocks) {
-    var rule = getAllowedSlots(groomer, dateStr);
+    var rule = getAllowedSlots(groomer, dateStr, blocks);
     var gKey = canonicalGroomer(groomer);
     var now = getKstNow();
     var items = [];
@@ -1091,10 +1122,10 @@ h1 {
   // 30분 간격 표는 슬롯 하나를 [T, T+30) 한 칸으로,
   // 하루 두세 칸만 있는 문보라/안소현쌤 칸은 한 타임 최소 소요시간(90분)으로 [T, T+90) 구간을 잡는다.
   function availabilityCells(groomer, dateStr, blocks, now) {
-    var rule = getAllowedSlots(groomer, dateStr);
+    var rule = getAllowedSlots(groomer, dateStr, blocks);
     if (!rule.slots.length) return [];
     var gKey = canonicalGroomer(groomer);
-    var sparse = gKey === "안쌤,문쌤";
+    var sparse = !!rule.sparse;
     var cells = [];
     for (var i = 0; i < rule.slots.length; i++) {
       var tm = rule.slots[i];
