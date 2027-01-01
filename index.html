@@ -882,6 +882,7 @@ h1 {
   var SIM_MIN_MINUTES = 90;   // 두 마리 동시미용: 최소 1시간 30분 이상 겹치는 구간만
   var SLOT_STEP_MIN = 30;     // 30분 간격 슬롯 한 칸의 길이
   var SPARSE_SLOT_SPAN_MIN = 90; // 하루 두세 슬롯만 있는 문보라/안소현쌤 칸 한 타임의 최소 소요시간
+  var ANSOHYUN_CLOSING_MIN = 17 * 60; // 안소현쌤은 17:00부터 예약 불가: 17:00 이후 슬롯은 내보내지 않고 17:00을 퇴근(마감) 경계로 본다
 
   function canonicalGroomer(name) {
     var n = String(name == null ? "" : name).replace(/\s+/g, "");
@@ -905,6 +906,10 @@ h1 {
     }
     var info = GROOMER_INFO[key];
     return info ? info.label : key;
+  }
+  // 그날 안소현쌤이 근무하는 날인지(목·금, 그리고 2027-01-03 같은 변동 근무일)
+  function isAnsohyunDay(name, dateStr) {
+    return groomerDayName(name, dateStr) === "안소현쌤";
   }
   function normalizeGroomers(list) {
     var out = [];
@@ -996,7 +1001,12 @@ h1 {
       if (dateStr >= "2027-01-09" && dow === 6) return { label: dayLabel, sub: "", slots: ["10:00", "12:00", "14:00"], sparse: true };
       // 그 밖의 날(일요일 변동 근무 등)은 data.json에 실제 open/ask 블록이 있을 때만 30분 슬롯으로 표시
       if (blocks == null) blocks = blocksFor(store.days[dateStr] || null, info.key);
-      return { label: dayLabel, sub: "", slots: irregularSlots(blocks), sparse: false };
+      var slots = irregularSlots(blocks);
+      // 안소현쌤 근무일은 17:00부터 예약을 받지 않으므로 17:00 이후 슬롯은 표시하지 않는다.
+      if (dayLabel === "안소현쌤") {
+        slots = slots.filter(function (t) { return toMin(t) < ANSOHYUN_CLOSING_MIN; });
+      }
+      return { label: dayLabel, sub: "", slots: slots, sparse: false };
     }
     return { label: info.label, sub: "", slots: buildRangeSlots("10:00", "18:00") };
   }
@@ -1032,7 +1042,7 @@ h1 {
     return (toMin(timeStr) - now.minutes) <= 60;
   }
 
-  function remainingBeforeBlocked(blocks, timeStr) {
+  function remainingBeforeBlocked(blocks, timeStr, groomer, dateStr) {
     if (!blocks || !blocks.length) return 999;
     var t = toMin(timeStr);
     var nextStart = null;
@@ -1046,6 +1056,12 @@ h1 {
       if (s > t && (nextStart === null || s < nextStart)) {
         nextStart = s;
       }
+    }
+    // 안소현쌤 근무일은 17:00부터 예약 불가이므로 17:00을 퇴근(마감) 경계로 본다.
+    // (예: 15:00~20:00 open 블록이어도 16:00·16:30은 17:00까지 1시간~30분만 남아 문의 필요)
+    if (groomer != null && dateStr != null && isAnsohyunDay(groomer, dateStr) &&
+        dayEnd !== null && dayEnd > ANSOHYUN_CLOSING_MIN) {
+      dayEnd = ANSOHYUN_CLOSING_MIN;
     }
     // 퇴근(근무 종료) 시간도 마감 경계로 본다. 뒤에 off 블록이 없어도
     // 종료까지 1시간~30분만 남은 빈 시간은 전체미용(1시간 30분)이 어려워 문의 필요.
@@ -1067,7 +1083,7 @@ h1 {
       hasAnyFutureSlot = true;
       var st = statusAtTime(blocks, tm);
       if (st.status !== "off") hasNonOff = true;
-      var isShortGap = st.status === "open" && remainingBeforeBlocked(blocks, tm) <= 60;
+      var isShortGap = st.status === "open" && remainingBeforeBlocked(blocks, tm, groomer, dateStr) <= 60;
       if ((gKey === "변해은쌤" && tm === "18:00" && st.status === "open") || isShortGap) {
         hasAsk = true;
         items.push({ time: tm, status: "ask", note: "" });
@@ -1132,7 +1148,7 @@ h1 {
       if (isSlotExpired(dateStr, tm, now)) continue;
       var st = statusAtTime(blocks, tm);
       var status = null, note = "";
-      var isShortGap = st.status === "open" && remainingBeforeBlocked(blocks, tm) <= 60;
+      var isShortGap = st.status === "open" && remainingBeforeBlocked(blocks, tm, groomer, dateStr) <= 60;
       if ((gKey === "변해은쌤" && tm === "18:00" && st.status === "open") || isShortGap) {
         status = "ask";
       } else if (st.status === "open") {
